@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Staff' if staff_page else 'Customers' }}</h1>{% include 'admin/filter.html' %}
+{% for a in (staffs if staff_page else users) %}
+{% set blocked = a.blacklisted if staff_page else a.is_blacklisted %}
+<article class="panel"><small>#{{ a.id }} · {{ 'Blocked' if blocked else 'Pending' if staff_page and not a.approved else 'Active' }}</small>
+<h3>{{ a.name }}</h3><p>{{ a.email }} · {{ a.phone or 'No phone' }}</p>
+<div class="bar">
+{% if staff_page and not blocked %}
+{% if not a.approved %}{{ action('/admin/approve-staff/'~a.id,'Approve','Approve staff access for '~a.name~'?') }}
+{% else %}<a href="/admin/assign-staff/{{ a.id }}">Assign trek →</a>{% endif %}
+{% endif %}
+<form method="post" action="/admin/blacklist-{{ 'staff' if staff_page else 'user' }}/{{ a.id }}" data-confirm="{{ 'Restore access for' if blocked else 'Block' }} {{ a.name }}{{ ' and remove their active assignments' if staff_page and not blocked }}?">{{ token() }}
+{% if blocked %}<input type="hidden" name="restore" value="1">{% endif %}<button class="soft">{{ 'Restore access' if blocked else 'Block access' }}</button></form></div></article>
+{% else %}<p>No matching accounts.</p>{% endfor %}
+{% endblock %}

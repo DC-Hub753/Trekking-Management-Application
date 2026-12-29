@@ -1,17 +1,14 @@
 from datetime import datetime, timedelta, timezone
+from flask import render_template, request, redirect, url_for, flash
+from flask_login import current_user
+
+from models import db, User, Trek, Booking, Wishlist
 from routes.auth import profile
-from models import Wishlist
+from config import user_required
 
 
 def today():
     return datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
-
-
-from flask import render_template, request, redirect, url_for, flash
-from flask_login import current_user
-
-from models import db, User, Trek, Booking
-from config import user_required
 
 
 # -----------------------------

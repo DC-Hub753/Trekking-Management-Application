@@ -1,0 +1,4 @@
+{% if trek %}<input type="hidden" name="original_slots" value="{{ trek.slots }}">{% endif %}
+<label>Available places<input type="number" name="slots" min="0" max="100000" value="{{ request.form.get('slots',trek.slots) }}" required></label>
+<label>Status<select name="status">{% for s in ['Open','Closed','Completed'] %}<option {{ 'selected' if request.form.get('status',trek.status)==s }}>{{ s }}</option>{% endfor %}</select></label>
+<p>Completing a trek also completes its active bookings.</p>

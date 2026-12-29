@@ -52,3 +52,16 @@ def test_last_place(app):
     with app.app_context():
         assert Booking.query.count() == 1
         assert db.session.get(Trek, tid).slots == 0
+
+
+
+def test_static_assets_skip_session_queries(app, client):
+    from sqlalchemy import event
+    register_user(client)
+    statements = []
+    with app.app_context():
+        event.listen(db.engine, "before_cursor_execute", lambda *args: statements.append(args[2]))
+        for asset in ("generated-image-2.webp", "site.js", "site.css"):
+            with client.get("/static/" + asset) as response:
+                assert response.status_code == 200
+        assert not statements

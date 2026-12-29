@@ -61,7 +61,7 @@ def staff_treks():
 @staff_required
 def update_trek(id):
 
-    trek = Trek.query.get_or_404(id)
+    trek = db.get_or_404(Trek, id)
 
     # Only assigned staff can update
 
@@ -78,11 +78,19 @@ def update_trek(id):
 
     if request.method == "POST":
 
-        trek.slots = int(
-            request.form["slots"]
-        )
-
-        trek.status = request.form["status"]
+        slots = request.form.get("slots", type=int)
+        status = request.form.get("status")
+        if slots is None or not 0 <= slots <= 100000 or status not in ("Open", "Closed", "Completed"):
+            flash("Check the available places and status.", "warning")
+            return redirect(request.path)
+        original = request.form.get("original_slots", trek.slots, type=int)
+        if not Trek.query.filter_by(id=id, staff_id=current_user.id, slots=original).update(
+                {"slots": slots, "status": status}, synchronize_session=False):
+            db.session.rollback()
+            flash("The trek changed. Review it before saving.", "warning")
+            return redirect(request.path)
+        if status == "Completed":
+            Booking.query.filter_by(trek_id=id, status="Booked").update({"status": "Completed"})
 
         db.session.commit()
 
@@ -108,7 +116,7 @@ def update_trek(id):
 @staff_required
 def participants(id):
 
-    trek = Trek.query.get_or_404(id)
+    trek = db.get_or_404(Trek, id)
 
     # Only assigned staff can view participants
 
@@ -123,13 +131,11 @@ def participants(id):
             url_for("staff_treks")
         )
 
-    bookings = Booking.query.filter_by(
-        trek_id=id
-    ).all()
+    bookings = Booking.query.filter(Booking.trek_id == id, Booking.status != "Cancelled").all()
 
     return render_template(
         "staff/participants.html",
-        bookings=bookings
+        bookings=bookings, trek=trek
     )
 
 

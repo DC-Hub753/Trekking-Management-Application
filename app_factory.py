@@ -1,11 +1,13 @@
 """Application setup shared by development, production and isolated tests."""
 import os
 import secrets
+from time import monotonic
+from threading import Lock
 from pathlib import Path
 
 from flask_migrate import Migrate, upgrade
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, url_for, flash
+from flask import abort, Flask, redirect, render_template, request, url_for, flash
 from flask_login import current_user, logout_user
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.security import generate_password_hash
@@ -30,6 +32,7 @@ def create_app(test_config=None, *, initialize=True):
         SECRET_KEY=os.environ.get('SECRET_KEY'),
         SQLALCHEMY_DATABASE_URI='sqlite:///' + os.getenv('TREKNOW_DB_PATH', DB_PATH),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        MAX_CONTENT_LENGTH=256 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
         SESSION_COOKIE_SECURE=production,
@@ -65,24 +68,46 @@ def create_app(test_config=None, *, initialize=True):
     @app.context_processor
     def navigation():
         role = current_user.get_id().split('-')[0] if current_user.is_authenticated else None
-        return dict(role=role, today=today(), logo=(ROOT / 'static/generated-image-2.webp').is_file())
+        return dict(role=role, today=today())
 
     @app.after_request
     def headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
-        if current_user.is_authenticated:
+        if request.endpoint != "static" and current_user.is_authenticated:
             response.headers['Cache-Control'] = 'no-store'
         return response
 
     @app.errorhandler(403)
     @app.errorhandler(404)
+    @app.errorhandler(429)
     @app.errorhandler(500)
     def error_page(error):
         return render_template("errors/status.html", code=error.code), error.code
 
+    # Small per-process throttle for the single-server portfolio app.
+    attempts = {}
+    lock = Lock()
+
+    @app.before_request
+    def throttle_accounts():
+        if request.method != "POST" or request.endpoint not in {"login", "register_user", "register_staff"}:
+            return
+        now = monotonic()
+        with lock:
+            for ip in list(attempts):
+                if attempts[ip][0] <= now:
+                    del attempts[ip]
+            ip = request.remote_addr
+            deadline, count = attempts.get(ip, (now + 60, 0))
+            if count >= 15:
+                abort(429)
+            attempts[ip] = (deadline, count + 1)
+
     @app.before_request
     def enforce_account_status():
+        if request.endpoint == "static":
+            return None
         # Check current database state on every authenticated request, not just login.
         if isinstance(current_user._get_current_object(), User) and current_user.is_blacklisted:
             logout_user()

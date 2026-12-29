@@ -18,6 +18,8 @@ def load_user(user_id):
     try:
         role, id = user_id.split("-", 1)
         id = int(id)
+        if not 0 < id < 2**63:
+            return None
     except (ValueError, AttributeError):
         return None
 

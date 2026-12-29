@@ -1,0 +1,10 @@
+{% for b in bookings %}
+<article class="panel"><small>Booking #{{ b.id }} · {{ b.status }} · {{ b.booking_date }}</small>
+<h3>{{ b.user.name or 'Archived account' }} · {{ b.trek.name or 'Archived trek' }}</h3>
+<p>{{ b.user.email }} {{ b.user.phone or '' }}</p>
+<div class="bar"><b>{{ cost(b.price) }} · {{ b.payment or 'Unrecorded' }}</b>
+{% if (b.status!='Cancelled' and b.payment in [none,'Unpaid']) or (role=='admin' and b.payment=='Paid') %}
+{% set target='Refunded' if b.payment=='Paid' else 'Paid' %}
+<form method="post" action="/bookings/{{ b.id }}/payment" data-confirm="Has this {{ 'refund' if target=='Refunded' else 'payment' }} been completed offline?">{{ token() }}
+<input type="hidden" name="payment" value="{{ target }}"><button class="soft">Mark {{ target|lower }}</button></form>{% endif %}
+</div></article>{% else %}<p>No bookings to display.</p>{% endfor %}

@@ -3,10 +3,10 @@
 body{margin:0;background:var(--paper);color:#202820;font:1rem/1.6 Inter,Arial,sans-serif;overflow-wrap:anywhere}
 main{min-height:78vh}
 .wrap{width:min(1120px,90%);margin-inline:auto}
-header{border-bottom:1px solid var(--edge)}
+header{background:#fff8ef;border-bottom:1px solid var(--edge)}
 .bar,nav,.search{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 nav{gap:clamp(.9rem,2vw,2rem);font-size:.93rem}
-.brand{mix-blend-mode:multiply}
+.brand{mix-blend-mode:darken}
 .brand img{display:block;width:182px;margin:8px -12px}
 a,summary{color:var(--pine);font-weight:600;text-decoration:none}
 a:hover{text-decoration:underline}
@@ -20,7 +20,7 @@ h1{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.5rem}
 h2{font-size:clamp(1.45rem,3vw,2rem);margin:1rem 0}
 h3{font-size:1.4rem;margin:.65rem 0}
 small{font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf);font-size:.77rem}
-.hero{background:linear-gradient(90deg,rgba(250,247,240,.96),rgba(250,247,240,.71) 30%,transparent 65%),url(trail.png) center/cover;padding:clamp(4rem,6vw,6rem) 0 7rem}
+.hero{background:linear-gradient(90deg,rgba(250,247,240,.96),rgba(250,247,240,.71) 30%,transparent 65%),url(trail.png) 75% center/cover;padding:clamp(4rem,6vw,6rem) 0 7rem}
 .hero h1{font-size:clamp(3.35rem,6vw,5.6rem);letter-spacing:-.065em;line-height:1.02;margin:1rem 0}
 .hero span{color:var(--gold)}
 .hero p{font-size:1.1rem;max-width:23rem;margin-bottom:1.6rem}

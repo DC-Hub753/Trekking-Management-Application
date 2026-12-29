@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="panel stack" data-confirm="Save these trek details?">{{ token() }}<h1>{{ 'Edit' if trek else 'Add' }} trek</h1>
+{% for name,title,kind in [('name','Trek name','text'),('location','Destination','text'),('start_date','Start date','date'),('end_date','End date','date'),('price','Price in whole rupees','number')] %}
+<label>{{ title }}<input type="{{ kind }}" name="{{ name }}" value="{{ request.form.get(name, trek[name] if trek and trek[name]!=none else '') }}" {{ 'required' if name!='price' }} {% if kind=='number' %}min="0"{% endif %}></label>
+{% endfor %}
+<label>Difficulty<select name="difficulty">{% for d in ['Easy','Moderate','Hard'] %}<option {{ 'selected' if request.form.get('difficulty',trek.difficulty)==d }}>{{ d }}</option>{% endfor %}</select></label>
+<label>Description<textarea name="description" maxlength="2000">{{ request.form.get('description',trek.description or '') }}</textarea></label>
+{% include 'availability.html' %}
+<button>Save trek</button></form>
+{% endblock %}

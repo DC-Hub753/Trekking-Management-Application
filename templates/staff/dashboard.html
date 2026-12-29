@@ -1,47 +1,7 @@
 {% extends "base.html" %}
-
-{% block title %}
-Staff Dashboard
-{% endblock %}
-
 {% block content %}
-
-<h2 class="text-center mb-4">Staff Dashboard</h2>
-
-<h4>Assigned Treks</h4>
-
-{% if trek_data %}
-
-<table class="table table-bordered">
-
-    <thead class="table-dark">
-        <tr>
-            <th>Trek</th>
-            <th>Location</th>
-            <th>Status</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        {% for item in trek_data %}
-
-        <tr>
-            <td>{{ item.trek.name }}</td>
-            <td>{{ item.trek.location }}</td>
-            <td>{{ item.trek.status }}</td>
-        </tr>
-
-        {% endfor %}
-
-    </tbody>
-
-</table>
-
-{% else %}
-
-<p>No treks have been assigned to you.</p>
-
-{% endif %}
-
+<small>Staff dashboard</small><h1>Welcome, {{ current_user.name }}</h1>
+<h2>{{ trek_data|length }} assigned treks</h2>
+{% for item in trek_data %}<article class="panel bar"><b>{{ item.trek.name }}</b>{{ item.trek.start_date }} · {{ item.registered_users }} active bookings<a href="/staff/participants/{{ item.trek.id }}">Participants →</a></article>{% else %}<p>New assignments will appear here.</p>{% endfor %}
+<a href="/staff/treks">Manage my treks →</a>
 {% endblock %}

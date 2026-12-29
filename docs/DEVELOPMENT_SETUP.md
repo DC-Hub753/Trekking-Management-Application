@@ -1,14 +1,22 @@
-# Development setup — foundation workstream
+# TrekNow local development
 
-This checkpoint is NOT the final TrekNow release. It preserves the existing app and SQLite tables. It can run as `python app.py` or `gunicorn app:app` as before. Do not replace the production service or merge main yet.
+Use a virtual environment and install `python -m pip install -r requirements-dev.txt`. Run `python -m pytest -q` for disposable SQLite tests. Use `python demo.py` for the in-memory public and customer preview on port 5088. No administrator is seeded in the preview.
 
-- Install `python -m pip install -r requirements-dev.txt` in a virtual environment.
-- Optional: copy `.env.example` to `.env`; populate SECRET_KEY with a generated unique private value, and provide ADMIN_USERNAME and ADMIN_PASSWORD if initializing a fresh DB. A temporary session key is generated in development if unset, so sessions expire on restart. Existing admin account is preserved. Never commit actual values. Production requires SECRET_KEY and uses secure cookies.
-- Run `python app.py` and visit local port 5000; run `python -m pytest -q` for isolated regression tests.
-- Existing local `instance/trekking.db` is retained; no schema migration in this patch. Back it up before later migrations. A source snapshot is not a database backup.
+## Persistent local installation
 
-## Local migrations
+Use a private .env based on .env.example. Set TREKNOW_DB_PATH to an absolute path under instance/ with forward slashes. The default remains instance/trekking.db. Set a unique SECRET_KEY or development sessions expire on restart. For a new installation only, configure ADMIN_USERNAME and ADMIN_PASSWORD together. Existing administrator credentials are retained. Keep credentials, databases and backups out of Git.
 
-Set TREKNOW_DB_PATH to the absolute path of a private SQLite copy under instance/ before rehearsing. The default remains instance/trekking.db. Stop writers and verify a separate SQLite backup before upgrading. Run `python -m flask --app app_factory:migration_app db upgrade` then `python -m flask --app app_factory:migration_app db current`. The CLI skips administrator bootstrap. Revision 0001 creates an empty schema or checks the five legacy tables before adopting them. Investigate mismatches on a copy. Never force a stamp. Restore the backup for rollback.
+Normal startup with `python app.py` initializes a blank database and serves port 5000. Apply migrations explicitly to existing databases before startup. For a demo of all roles, use a separate blank database, configure an administrator, register staff and a customer, then approve staff, add a future trek and assign it. Sign in as the customer to book and as the assigned staff member to record payment.
 
-Normal startup initializes empty databases and leaves existing schemas alone. Run upgrades explicitly on existing databases. Tests use disposable databases. No production migration is authorized.
+## Rehearse migrations
+
+Stop writers and verify a separate SQLite backup. Point TREKNOW_DB_PATH to a private working copy and run the following commands from the repository root.
+
+```sh
+python -m flask --app app_factory:migration_app db upgrade
+python -m flask --app app_factory:migration_app db current
+```
+
+The CLI skips administrator bootstrap. Revision 0001 checks the legacy schema. Revision 0002 adds wishlist, description, price and offline payment fields. Unknown historical amounts and payments remain unset. Compare original records and run SQLite integrity checks before using a migrated copy. Investigate mismatches rather than forcing a stamp. Restore the verified backup for rollback with matching source.
+
+Passwords for new customers and staff require at least 12 characters. The local login and registration throttle allows 15 submissions per source IP per minute per process. Before deployment, review proxy behavior, secret management, backups and durable storage. No production migration is authorized.
