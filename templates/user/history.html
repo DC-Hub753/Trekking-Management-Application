@@ -46,12 +46,15 @@ Booking History
 
                 {% if booking.status == "Booked" %}
 
-                    <a href="{{ url_for('cancel_booking', id=booking.id) }}"
-                       class="btn btn-danger btn-sm">
+                    <form method="POST"
+                        action="{{ url_for('cancel_booking', id=booking.id) }}"
+                        class="d-inline">
 
-                        Cancel
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            Cancel
+                        </button>
 
-                    </a>
+                    </form>
 
                 {% else %}
 

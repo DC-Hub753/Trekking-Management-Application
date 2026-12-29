@@ -290,13 +290,15 @@ def register_user_routes(app):
     app.add_url_rule(
         "/user/book/<int:id>",
         "book_trek",
-        book_trek
+        book_trek,
+        methods=["POST"]
     )
 
     app.add_url_rule(
         "/user/cancel/<int:id>",
         "cancel_booking",
-        cancel_booking
+        cancel_booking,
+        methods=["POST"]
     )
 
     app.add_url_rule(
