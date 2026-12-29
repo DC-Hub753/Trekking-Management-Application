@@ -95,9 +95,29 @@ class Booking(db.Model):
     trek = db.relationship(Trek, lazy="joined")
     user = db.relationship(User, lazy="joined")
 
+    participants = db.relationship("Participant", order_by="Participant.id", lazy="selectin")
+
+    @property
+    def participant_count(self):
+        return len(self.participants) or 1
+
+    @property
+    def total(self):
+        return None if self.price is None else self.price * self.participant_count
+
     booking_date = db.Column(db.Date)
 
     status = db.Column(db.String(20), default="Booked")
+
+
+class Participant(db.Model):
+    __tablename__ = "participants"
+    __table_args__ = (db.CheckConstraint("age BETWEEN 1 AND 120", name="valid_age"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    booking_id = db.Column(db.Integer, db.ForeignKey("bookings.id"), nullable=False, index=True)
+    name = db.Column(db.String(100), nullable=False)
+    age = db.Column(db.Integer)  # Unknown only for imported reservations.
 
 
 class Wishlist(db.Model):

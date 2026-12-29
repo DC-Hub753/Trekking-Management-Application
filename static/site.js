@@ -27,3 +27,54 @@ dialog.onclose = () => {
   }
   pending = null;
 };
+
+const navigation = document.querySelector('nav');
+function closeMenu() {
+  navigation.classList.remove('open');
+  menu.setAttribute('aria-expanded', 'false');
+}
+navigation.addEventListener('click', event => {
+  if (event.target.closest('a')) closeMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && navigation.classList.contains('open')) {
+    closeMenu();
+    menu.focus();
+  }
+});
+for (const input of document.querySelectorAll('[data-common]')) {
+  const blocked = JSON.parse(input.dataset.common);
+  input.addEventListener('input', () => {
+    const value = input.value;
+    const weak = [...value.trim()].length < 8 || new Set(value).size < 4 ||
+      blocked.includes(value.toLowerCase());
+    input.setCustomValidity(weak ? 'Use a less predictable password of at least 8 characters.' : '');
+  });
+}
+
+const reservation = document.querySelector('#reservation');
+if (reservation) {
+  const count = reservation.elements.count;
+  const guests = document.querySelector('#guests');
+  const template = document.querySelector('#guest');
+  const currency = new Intl.NumberFormat('en-IN', {
+    style: 'currency', currency: 'INR', maximumFractionDigits: 0
+  });
+  function updateGroup() {
+    if (!count.validity.valid) return;
+    const size = count.valueAsNumber;
+    while (guests.childElementCount >= size) guests.lastElementChild.remove();
+    while (guests.childElementCount < size - 1) {
+      const row = template.content.cloneNode(true);
+      row.querySelector('span').textContent = (guests.childElementCount + 2) + '.';
+      guests.append(row);
+    }
+    const price = reservation.dataset.price;
+    const total = price === '' ? 'Price on request' : currency.format(Number(price) * size);
+    reservation.querySelector('output').value = total;
+    reservation.dataset.confirm = 'Reserve ' + size + (size === 1 ? ' place' : ' places') +
+      ' for ' + document.querySelector('h1').textContent + '? Total · ' + total;
+  }
+  count.addEventListener('input', updateGroup);
+  updateGroup();
+}

@@ -1,0 +1,6 @@
+<p>{{ b.participant_count }} participant{{ 's' if b.participant_count != 1 }} · {{ cost(b.price) }} per person</p>
+<ol>
+{% for person in b.participants %}
+  <li>{{ person.name }}{{ ' (account holder)' if loop.first }} · {{ 'Age ' ~ person.age if person.age else 'Age unrecorded' }}</li>
+{% else %}<li>{{ b.user.name or 'Archived account' }} · Age unrecorded</li>{% endfor %}
+</ol>

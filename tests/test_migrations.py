@@ -27,7 +27,7 @@ def test_adopt_existing_records():
         upgrade()
         upgrade()
         assert db.session.execute(text("SELECT * FROM admins")).all() == [(3, "original", "preserved")]
-        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0002"
+        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0003"
 
 
 def test_partial_database_refused():
@@ -38,3 +38,17 @@ def test_partial_database_refused():
             upgrade()
         assert "admins" not in inspect(db.engine).get_table_names()
         assert db.session.scalar(text("SELECT version_num FROM alembic_version")) is None
+
+
+def test_individual_reservation_upgrade():
+    from models import Booking
+    with migration_target().app_context():
+        upgrade(revision="0002")
+        with db.engine.begin() as conn:
+            conn.execute(text("INSERT INTO users (id,name,email,password) VALUES (1,'Asha','a@example.test','hash')"))
+            conn.execute(text("INSERT INTO bookings (id,user_id,price,status,payment) VALUES (5,1,399,'Booked','Paid')"))
+        upgrade()
+        upgrade()
+        booking = db.session.get(Booking, 5)
+        assert booking.total == 399 and booking.payment == "Paid"
+        assert [(p.name,p.age) for p in booking.participants] == [("Asha", None)]

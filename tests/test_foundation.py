@@ -71,7 +71,7 @@ def test_booking_cancellation_preserves_existing_flow(app, client):
     register_user(client)
     assert client.get('/user/dashboard').status_code == 200
     assert client.get('/user/profile').status_code == 200
-    assert post(client, f'/user/book/{trek_id}', '/user/treks').status_code == 302
+    assert post(client, f'/user/book/{trek_id}', '/user/treks', count="1", age="30").status_code == 302
     with app.app_context():
         booking = Booking.query.one()
         assert booking.status == 'Booked'
@@ -117,7 +117,7 @@ def test_blacklisted_active_session_is_revoked(app, client):
 def test_admin_delete_requires_confirmation_and_preserves_history(app, client):
     reserved_id, draft_id = add_trek(app), add_trek(app)
     register_user(client)
-    post(client, f'/user/book/{reserved_id}', '/user/treks')
+    post(client, f'/user/book/{reserved_id}', '/user/treks', count="1", age="30")
     post(client, '/logout', '/user/dashboard')
     login(client)
     post(client, f'/admin/delete-trek/{reserved_id}', '/admin/treks', confirmation='DELETE')
@@ -158,15 +158,15 @@ def test_existing_admin_is_not_duplicated(tmp_path):
 def test_rebooking_after_cancellation(app, client):
     trek_id = add_trek(app)
     register_user(client)
-    post(client, f'/user/book/{trek_id}', '/user/treks')
+    post(client, f'/user/book/{trek_id}', '/user/treks', count="1", age="30")
     # A duplicate active booking is not allowed.
-    post(client, f'/user/book/{trek_id}', '/user/treks')
+    post(client, f'/user/book/{trek_id}', '/user/treks', count="1", age="30")
     with app.app_context():
         booking = Booking.query.one()
         booking_id = booking.id
         assert db.session.get(Trek, trek_id).slots == 1
     post(client, f'/user/cancel/{booking_id}', '/user/history')
-    post(client, f'/user/book/{trek_id}', '/user/treks')
+    post(client, f'/user/book/{trek_id}', '/user/treks', count="1", age="30")
     with app.app_context():
         assert Booking.query.filter_by(status='Booked').count() == 1
         assert Booking.query.filter_by(status='Cancelled').count() == 1

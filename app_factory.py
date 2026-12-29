@@ -10,12 +10,11 @@ from dotenv import load_dotenv
 from flask import abort, Flask, redirect, render_template, request, url_for, flash
 from flask_login import current_user, logout_user
 from flask_wtf.csrf import CSRFError, CSRFProtect
-from werkzeug.security import generate_password_hash
 
 from config import DB_PATH, login_manager
 from models import Admin, Staff, User, db
 from routes.admin import register_admin_routes
-from routes.auth import register_auth_routes
+from routes.auth import COMMON_PASSWORDS, hash_new, register_auth_routes
 from routes.staff import register_staff_routes
 from routes.user import register_user_routes, available, today
 
@@ -68,7 +67,7 @@ def create_app(test_config=None, *, initialize=True):
     @app.context_processor
     def navigation():
         role = current_user.get_id().split('-')[0] if current_user.is_authenticated else None
-        return dict(role=role, today=today())
+        return dict(role=role, today=today(), common_passwords=COMMON_PASSWORDS)
 
     @app.after_request
     def headers(response):
@@ -137,7 +136,7 @@ def migration_app():
 def initialize_database(app):
     if not db.inspect(db.engine).get_table_names():
         upgrade()
-    elif "wishlist" not in db.inspect(db.engine).get_table_names():
+    elif "participants" not in db.inspect(db.engine).get_table_names():
         raise RuntimeError("Back up the legacy database and run flask --app app_factory:migration_app db upgrade.")
     # Do not create another administrator on an existing installation.
     username = app.config['ADMIN_USERNAME']
@@ -146,7 +145,5 @@ def initialize_database(app):
         if bool(username) != bool(password):
             raise RuntimeError('Set both ADMIN_USERNAME and ADMIN_PASSWORD, or neither.')
         if username and password:
-            if app.config['PRODUCTION'] and len(password) < 12:
-                raise RuntimeError('The initial production admin password must contain at least 12 characters.')
-            db.session.add(Admin(username=username, password=generate_password_hash(password)))
+            db.session.add(Admin(username=username, password=hash_new(password)))
             db.session.commit()

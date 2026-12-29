@@ -2,6 +2,6 @@
 {% block content %}
 <form class="stack panel" method="post">{{ token() }}<h1>{{ 'Apply as staff' if staff else 'Create an account' }}</h1>
 {% include 'fields.html' %}
-<label>Password · 12 or more characters<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+{% include 'new_password.html' %}
 <button>{{ 'Submit application' if staff else 'Create account' }}</button><a href="/login">Already registered? Sign in</a></form>
 {% endblock %}

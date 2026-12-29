@@ -45,7 +45,7 @@ def test_last_place(app):
         with client.session_transaction() as session:
             session["_user_id"] = f"user-{uid}"
         gate.wait(timeout=10)
-        return post(client, f"/user/book/{tid}").status_code
+        return post(client, f"/user/book/{tid}", count="1", age="30").status_code
 
     with ThreadPoolExecutor(2) as pool:
         assert list(pool.map(reserve, [1, 2])) == [302, 302]

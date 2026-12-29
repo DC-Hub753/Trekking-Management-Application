@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import current_user
 
-from models import db, User, Trek, Booking, Wishlist
+from models import db, User, Trek, Booking, Wishlist, Participant
 from routes.auth import profile
 from config import user_required
 
@@ -41,7 +41,9 @@ def available():
 def detail(id):
     trek = db.get_or_404(Trek, id)
     saved = isinstance(current_user._get_current_object(), User) and db.session.get(Wishlist, (current_user.id, id))
-    return render_template("detail.html", trek=trek, saved=saved)
+    booked = isinstance(current_user._get_current_object(), User) and Booking.query.filter_by(
+        user_id=current_user.id, trek_id=id, status="Booked").first()
+    return render_template("detail.html", trek=trek, saved=saved, booked=booked)
 
 
 @user_required
@@ -69,21 +71,35 @@ def edit_profile():
 
 @user_required
 def book_trek(id):
-    # A single SQLite write serializes both the last seat and duplicate checks.
+    count = request.form.get("count", type=int)
+    names = [current_user.name] + [s.strip() for s in request.form.getlist("guest_name")]
+    ages = request.form.getlist("age")
+    if (not count or count != len(names) or count != len(ages)
+            or any(not 1 <= len(name) <= 100 for name in names)
+            or any(not age.isascii() or not age.isdigit() or len(age) > 3
+                   or not 1 <= int(age) <= 120 for age in ages)):
+        flash("Enter a name and age from 1 to 120 for every participant.", "warning")
+        return redirect(url_for("detail", id=id))
+
+    # The duplicate check and seat allocation share the same SQLite write.
     uid = current_user.id
     duplicate = Booking.query.filter_by(user_id=uid, trek_id=id, status="Booked").exists()
-    changed = Trek.query.filter(Trek.id == id, Trek.status == "Open", Trek.slots > 0,
+    changed = Trek.query.filter(Trek.id == id, Trek.status == "Open", Trek.slots >= count,
                                 Trek.start_date > today(), ~duplicate).update(
-        {Trek.slots: Trek.slots - 1}, synchronize_session=False)
+        {Trek.slots: Trek.slots - count}, synchronize_session=False)
     if not changed:
         db.session.rollback()
-        flash("No place available or already booked.", "warning")
+        flash("Not enough places available or already booked.", "warning")
         return redirect(url_for("user_treks"))
     trek = db.session.get(Trek, id, populate_existing=True)
-    db.session.add(Booking(user_id=uid, trek_id=id, booking_date=today(), status="Booked",
-                           price=trek.price, payment="Unpaid"))
+    booking = Booking(user_id=uid, trek_id=id, booking_date=today(), status="Booked",
+                      price=trek.price, payment="Unpaid",
+                      participants=[Participant(name=name, age=int(age))
+                                    for name, age in zip(names, ages)])
+    total = f"₹{booking.total:,}" if booking.total is not None else "Price on request"
+    db.session.add(booking)
     db.session.commit()
-    flash("Your place is confirmed. Payment is offline.", "success")
+    flash(f"Confirmed for {count} participant{'s' if count != 1 else ''} · {total} total. Pay offline.", "success")
     return redirect(url_for("booking_history"))
 
 
@@ -95,7 +111,7 @@ def cancel_booking(id):
         {Booking.status: "Cancelled"}, synchronize_session=False)
     if changed:
         booking = db.session.get(Booking, id)
-        Trek.query.filter_by(id=booking.trek_id).update({Trek.slots: Trek.slots + 1})
+        Trek.query.filter_by(id=booking.trek_id).update({Trek.slots: Trek.slots + booking.participant_count})
         db.session.commit()
         flash("Booking cancelled.", "success")
     else:

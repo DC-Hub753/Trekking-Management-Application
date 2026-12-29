@@ -61,10 +61,13 @@ def account_fields(account=None):
     return fields
 
 
+COMMON_PASSWORDS = ("password", "password1234", "12345678", "123456789012", "qwertyuiop12")
+
+
 def hash_new(password):
-    if not 12 <= len(password.strip()) <= 128 or len(set(password)) < 4 or password.lower() in {
-            "password1234", "123456789012", "qwertyuiop12"}:
-        raise ValueError("Use a less predictable password of 12 to 128 characters.")
+    if (len(password.strip()) < 8 or len(password) > 128
+            or len(set(password)) < 4 or password.lower() in COMMON_PASSWORDS):
+        raise ValueError("Use a less predictable password of 8 to 128 characters.")
     return generate_password_hash(password)
 
 

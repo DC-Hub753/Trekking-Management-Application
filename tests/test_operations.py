@@ -10,7 +10,7 @@ def test_payment_scope_and_snapshot(app, client):
                             for i in (1, 2)])
         db.session.commit()
     register_user(client)
-    post(client, f"/user/book/{tid}")
+    post(client, f"/user/book/{tid}", count="1", age="30")
     path = "/bookings/1/payment"
     assert post(client, path, payment="Paid").status_code == 403
     with app.app_context():
@@ -79,3 +79,17 @@ def test_account_lists_and_access_restore(client):
     assert b"Restore access" in client.get("/admin/users").data
     post(client, "/admin/blacklist-user/1", restore="1")
     assert b"Block access" in client.get("/admin/users").data
+
+
+def test_password_boundary(client):
+    for role in ("staff", "user"):
+        path = "/register-" + role
+        data = dict(name="Tester", email=role+"@example.test", phone="")
+        assert b'minlength="8"' in client.get(path).data
+        for weak in ("Trail77", "aaaaaaaa", "password"):
+            assert post(client, path, password=weak, **data).status_code == 200
+        assert post(client, path, password="Trail77!", **data).status_code == 302
+    assert login(client, "user@example.test", "Trail77!").location.endswith("/user/dashboard")
+    assert post(client, "/password", current_password="Trail77!", password="Hike123").status_code == 200
+    assert post(client, "/password", current_password="Trail77!", password="Hike123!").status_code == 302
+    assert login(client, "user@example.test", "Hike123!").location.endswith("/user/dashboard")

@@ -2,7 +2,7 @@
 
 A single-organization trekking website built with Flask, Flask-Login, SQLAlchemy, SQLite, Jinja2, Bootstrap, CSS and vanilla JavaScript.
 
-Visitors compare upcoming treks. Customers save favourites and reserve one place. Staff see assigned treks, participants and offline payments. Admin manages departures, assignments, staff approvals, customer access, bookings and refunds.
+Visitors compare upcoming treks. Customers save favourites and reserve places for themselves and guests. Staff see assigned treks, participants and offline payments. Admin manages departures, assignments, staff approvals, customer access, bookings and refunds.
 
 ## Try the portfolio demo
 
@@ -14,7 +14,7 @@ python -m venv .venv
 .venv/Scripts/python demo.py
 ```
 
-Open [the demo](http://127.0.0.1:5088/). Choose Get started, register with fictional details, sign in and select a trek. Save it, book a place and check the booking history. The three sample departures and any demo account changes exist only in memory. Stop the process with Ctrl+C.
+Open [the demo](http://127.0.0.1:5088/). Choose Get started, register with fictional details, sign in and select a trek. Save it, book a place and check the booking history. The seven sample departures and any demo account changes exist only in memory. Stop the process with Ctrl+C.
 
 ## Local development
 

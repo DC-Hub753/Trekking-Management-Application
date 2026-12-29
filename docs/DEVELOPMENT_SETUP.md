@@ -17,6 +17,6 @@ python -m flask --app app_factory:migration_app db upgrade
 python -m flask --app app_factory:migration_app db current
 ```
 
-The CLI skips administrator bootstrap. Revision 0001 checks the legacy schema. Revision 0002 adds wishlist, description, price and offline payment fields. Unknown historical amounts and payments remain unset. Compare original records and run SQLite integrity checks before using a migrated copy. Investigate mismatches rather than forcing a stamp. Restore the verified backup for rollback with matching source.
+The CLI skips administrator bootstrap. Revision 0001 checks the legacy schema. Revision 0002 adds wishlist, description, price and offline payment fields. Revision 0003 creates a participant for each existing booking with its account name and an unknown age. Unknown historical amounts and payments remain unset. Compare original records and run SQLite integrity checks before using a migrated copy. Investigate mismatches rather than forcing a stamp. Restore the verified backup for rollback with matching source.
 
-Passwords for new customers and staff require at least 12 characters. The local login and registration throttle allows 15 submissions per source IP per minute per process. Before deployment, review proxy behavior, secret management, backups and durable storage. No production migration is authorized.
+Passwords for new customers and staff require at least 8 characters. The local login and registration throttle allows 15 submissions per source IP per minute per process. Before deployment, review proxy behavior, secret management, backups and durable storage. No production migration is authorized.

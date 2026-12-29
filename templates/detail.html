@@ -3,14 +3,37 @@
 <article class="panel">
 <small>{{ trek.location }} · {{ trek.difficulty }}</small><h1>{{ trek.name }}</h1>
 <p>{{ trek.description or '' }}</p>
-<p>{{ trek.start_date }} – {{ trek.end_date }} · {{ trek.duration }} days</p>
+<p>{{ trek.start_date }} – {{ trek.end_date }} · {{ trek.duration }} day{{ 's' if trek.duration != 1 }}</p>
 <h3>{{ cost(trek.price) }}</h3><p>Per person · Pay offline</p>
 <div class="bar">
 {% if trek.status != 'Open' or not trek.start_date or trek.start_date <= today %}Booking closed
+{% elif booked %}<a href="/user/history">View your reservation →</a>
 {% elif not trek.slots %}Full
 {% else %}{{ trek.slots }} places left
-{% if role == 'user' %}{{ action('/user/book/'~trek.id,'Book trek','Reserve one place on '~trek.name~'?', 'primary') }}
-{% elif not role %}<a class="button" href="/login">Sign in to book</a>{% endif %}{% endif %}
+{% if not role %}<a class="button" href="/login">Sign in to book</a>{% endif %}{% endif %}
 {% if role == 'user' %}<form action="/user/wishlist/{{ trek.id }}" method="post">{{ token() }}{% if saved %}<input type="hidden" name="remove" value="1">{% endif %}<button class="soft">{{ 'Remove from wishlist' if saved else 'Save to wishlist' }}</button></form>{% endif %}
 </div></article>
+{% if role == 'user' and not booked and trek.status == 'Open' and trek.start_date and trek.start_date > today and trek.slots and trek.slots > 0 %}
+<form id="reservation" class="panel" method="post" action="/user/book/{{ trek.id }}"
+      data-confirm="Confirm this booking?" data-price="{{ trek.price if trek.price is not none else '' }}">
+  {{ token() }}
+  <h2>Reserve your places</h2>
+  <label>Participants including you
+    <input name="count" type="number" value="1" min="1" max="{{ trek.slots }}" required>
+  </label>
+  <div class="person">
+    <label>1. Account holder<input value="{{ current_user.name }}" readonly></label>
+    <label>Age<input name="age" type="number" min="1" max="120" required></label>
+  </div>
+  <div id="guests"></div>
+  <template id="guest">
+    <div class="person">
+      <label><span></span> Full name<input name="guest_name" maxlength="100" required pattern=".*\S.*"></label>
+      <label>Age<input name="age" type="number" min="1" max="120" required></label>
+    </div>
+  </template>
+  <div class="bar"><b>Total · <output aria-live="polite">{{ cost(trek.price) }}</output></b>
+    <button>Book trek</button></div>
+</form>
+{% endif %}
 {% endblock %}
