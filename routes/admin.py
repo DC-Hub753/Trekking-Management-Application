@@ -222,6 +222,14 @@ def delete_trek(id):
 
     trek = Trek.query.get_or_404(id)
 
+    if Booking.query.filter_by(trek_id=trek.id).first():
+        flash("A trek with booking history cannot be deleted.", "warning")
+        return redirect(url_for("view_treks"))
+
+    if request.form.get("confirmation") != "DELETE":
+        flash("Type DELETE to confirm permanent deletion.", "warning")
+        return redirect(url_for("view_treks"))
+
     db.session.delete(trek)
 
     db.session.commit()
@@ -472,7 +480,8 @@ def register_admin_routes(app):
     app.add_url_rule(
         "/admin/delete-trek/<int:id>",
         "delete_trek",
-        delete_trek
+        delete_trek,
+        methods=["POST"]
     )
 
     app.add_url_rule(
@@ -484,13 +493,15 @@ def register_admin_routes(app):
     app.add_url_rule(
         "/admin/approve-staff/<int:id>",
         "approve_staff",
-        approve_staff
+        approve_staff,
+        methods=["POST"]
     )
 
     app.add_url_rule(
         "/admin/blacklist-staff/<int:id>",
         "blacklist_staff",
-        blacklist_staff
+        blacklist_staff,
+        methods=["POST"]
     )
 
     app.add_url_rule(
@@ -509,7 +520,8 @@ def register_admin_routes(app):
     app.add_url_rule(
         "/admin/blacklist-user/<int:id>",
         "blacklist_user",
-        blacklist_user
+        blacklist_user,
+        methods=["POST"]
     )
 
     app.add_url_rule(

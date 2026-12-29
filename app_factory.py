@@ -1,0 +1,94 @@
+"""Application setup shared by development, production and isolated tests."""
+import os
+import secrets
+from pathlib import Path
+
+from dotenv import load_dotenv
+from flask import Flask, redirect, render_template, request, url_for, flash
+from flask_login import current_user, logout_user
+from flask_wtf.csrf import CSRFError, CSRFProtect
+from werkzeug.security import generate_password_hash
+
+from config import DB_PATH, login_manager
+from models import Admin, Staff, User, db
+from routes.admin import register_admin_routes
+from routes.auth import register_auth_routes
+from routes.staff import register_staff_routes
+from routes.user import register_user_routes
+
+
+csrf = CSRFProtect()
+ROOT = Path(__file__).resolve().parent
+
+
+def create_app(test_config=None):
+    load_dotenv(ROOT / '.env', override=False)
+    production = os.environ.get('APP_ENV', '').lower() == 'production' or os.environ.get('RENDER', '').lower() == 'true'
+    app = Flask(__name__, template_folder=str(ROOT / 'templates'), static_folder=str(ROOT / 'static'))
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get('SECRET_KEY'),
+        SQLALCHEMY_DATABASE_URI='sqlite:///' + DB_PATH,
+        SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE='Lax',
+        SESSION_COOKIE_SECURE=production,
+        REMEMBER_COOKIE_HTTPONLY=True,
+        REMEMBER_COOKIE_SAMESITE='Lax',
+        REMEMBER_COOKIE_SECURE=production,
+        ADMIN_USERNAME=os.environ.get('ADMIN_USERNAME'),
+        ADMIN_PASSWORD=os.environ.get('ADMIN_PASSWORD'),
+        PRODUCTION=production,
+    )
+    if test_config:
+        app.config.update(test_config)
+    if not app.config['SECRET_KEY']:
+        if app.config['PRODUCTION']:
+            raise RuntimeError('SECRET_KEY must be configured in production.')
+        app.config['SECRET_KEY'] = secrets.token_hex(32)
+        app.logger.warning('Using a temporary local session key. Set SECRET_KEY in .env to retain sessions between restarts.')
+
+    # Preserve the current SQLite path and existing schema until migrations are introduced.
+    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    db.init_app(app)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+
+    with app.app_context():
+        db.create_all()
+        # Do not create another administrator on an existing installation.
+        username = app.config['ADMIN_USERNAME']
+        password = app.config['ADMIN_PASSWORD']
+        if not Admin.query.first():
+            if bool(username) != bool(password):
+                raise RuntimeError('Set both ADMIN_USERNAME and ADMIN_PASSWORD, or neither.')
+            if username and password:
+                if app.config['PRODUCTION'] and len(password) < 12:
+                    raise RuntimeError('The initial production admin password must contain at least 12 characters.')
+                db.session.add(Admin(username=username, password=generate_password_hash(password)))
+                db.session.commit()
+
+    @app.route('/')
+    def home():
+        return render_template('index.html')
+
+    @app.before_request
+    def enforce_account_status():
+        # Check current database state on every authenticated request, not just login.
+        if isinstance(current_user._get_current_object(), User) and current_user.is_blacklisted:
+            logout_user()
+            flash('Your account is unavailable. Please contact TrekNow support.', 'warning')
+            return redirect(url_for('login'))
+        if isinstance(current_user._get_current_object(), Staff) and (current_user.blacklisted or not current_user.approved):
+            logout_user()
+            flash('Your staff access is unavailable. Please contact the administrator.', 'warning')
+            return redirect(url_for('login'))
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(error):
+        return render_template('errors/csrf.html'), 400
+
+    register_auth_routes(app)
+    register_admin_routes(app)
+    register_user_routes(app)
+    register_staff_routes(app)
+    return app

@@ -114,7 +114,8 @@ def book_trek(id):
 
     existing = Booking.query.filter_by(
         user_id=current_user.id,
-        trek_id=trek.id
+        trek_id=trek.id,
+        status="Booked"
     ).first()
 
     if existing:

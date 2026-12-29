@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Request expired{% endblock %}
+{% block content %}
+<h2>Unable to complete the request</h2>
+<p>Your form may have expired or the request could not be verified. Open a fresh page and try again.</p>
+<a class="btn btn-primary" href="{{ url_for('home') }}">Return home</a>
+{% endblock %}

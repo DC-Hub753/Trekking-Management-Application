@@ -76,12 +76,10 @@ View Users
 
         {% if not user.is_blacklisted %}
 
-        <a href="/admin/blacklist-user/{{ user.id }}"
-           class="btn btn-danger btn-sm">
-
-           Blacklist
-
-        </a>
+        <form method="POST" action="{{ url_for('blacklist_user', id=user.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Blacklist</button>
+            </form>
 
         {% endif %}
 

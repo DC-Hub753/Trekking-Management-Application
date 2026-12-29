@@ -13,16 +13,20 @@ from config import login_manager
 @login_manager.user_loader
 def load_user(user_id):
 
-    role, id = user_id.split("-")
+    try:
+        role, id = user_id.split("-", 1)
+        id = int(id)
+    except (ValueError, AttributeError):
+        return None
 
     if role == "admin":
-        return Admin.query.get(int(id))
+        return db.session.get(Admin, id)
 
     elif role == "user":
-        return User.query.get(int(id))
+        return db.session.get(User, id)
 
     elif role == "staff":
-        return Staff.query.get(int(id))
+        return db.session.get(Staff, id)
 
     return None
 
@@ -272,5 +276,6 @@ def register_auth_routes(app):
     app.add_url_rule(
         "/logout",
         "logout",
-        logout
+        logout,
+        methods=["POST"]
     )

@@ -93,17 +93,17 @@ View Staff
         <td>
 
             {% if not staff.approved %}
-            <a href="/admin/approve-staff/{{ staff.id }}"
-               class="btn btn-success btn-sm">
-               Approve
-            </a>
+            <form method="POST" action="{{ url_for('approve_staff', id=staff.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+            </form>
             {% endif %}
 
             {% if not staff.blacklisted %}
-            <a href="/admin/blacklist-staff/{{ staff.id }}"
-               class="btn btn-danger btn-sm">
-               Blacklist
-            </a>
+            <form method="POST" action="{{ url_for('blacklist_staff', id=staff.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Blacklist</button>
+            </form>
             {% endif %}
 
             <a href="/admin/assign-staff/{{ staff.id }}"

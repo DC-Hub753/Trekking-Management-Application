@@ -82,11 +82,11 @@ All Treks
 
             </a>
 
-            <a href="/admin/delete-trek/{{ trek.id }}" class="btn btn-danger btn-sm">
-
-                Delete
-
-            </a>
+            <form method="POST" action="{{ url_for('delete_trek', id=trek.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="form-label small">Type DELETE to confirm<input name="confirmation" class="form-control form-control-sm" required pattern="DELETE" autocomplete="off"></label>
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
 
         </td>
 
