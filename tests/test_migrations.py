@@ -1,0 +1,38 @@
+import pytest
+from flask_migrate import upgrade
+from sqlalchemy import inspect, text
+
+from app_factory import create_app
+from models import db
+
+
+def migration_target():
+    return create_app({"SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"}, initialize=False)
+
+
+def test_blank_database():
+    with migration_target().app_context():
+        assert not inspect(db.engine).get_table_names()
+        upgrade()
+        assert set(inspect(db.engine).get_table_names()) == set(db.metadata.tables) | {"alembic_version"}
+
+
+def test_adopt_existing_records():
+    with migration_target().app_context():
+        db.create_all()
+        with db.engine.begin() as conn:
+            conn.execute(text("INSERT INTO admins VALUES (3, 'original', 'preserved')"))
+        upgrade()
+        upgrade()
+        assert db.session.execute(text("SELECT * FROM admins")).all() == [(3, "original", "preserved")]
+        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0001"
+
+
+def test_partial_database_refused():
+    with migration_target().app_context():
+        with db.engine.begin() as conn:
+            conn.execute(text("CREATE TABLE users (legacy TEXT)"))
+        with pytest.raises(SystemExit, match="1"):
+            upgrade()
+        assert "admins" not in inspect(db.engine).get_table_names()
+        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) is None

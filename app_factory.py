@@ -3,6 +3,7 @@ import os
 import secrets
 from pathlib import Path
 
+from flask_migrate import Migrate, upgrade
 from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, url_for, flash
 from flask_login import current_user, logout_user
@@ -21,13 +22,13 @@ csrf = CSRFProtect()
 ROOT = Path(__file__).resolve().parent
 
 
-def create_app(test_config=None):
+def create_app(test_config=None, *, initialize=True):
     load_dotenv(ROOT / '.env', override=False)
     production = os.environ.get('APP_ENV', '').lower() == 'production' or os.environ.get('RENDER', '').lower() == 'true'
     app = Flask(__name__, template_folder=str(ROOT / 'templates'), static_folder=str(ROOT / 'static'))
     app.config.from_mapping(
         SECRET_KEY=os.environ.get('SECRET_KEY'),
-        SQLALCHEMY_DATABASE_URI='sqlite:///' + DB_PATH,
+        SQLALCHEMY_DATABASE_URI='sqlite:///' + os.getenv('TREKNOW_DB_PATH', DB_PATH),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
@@ -47,25 +48,15 @@ def create_app(test_config=None):
         app.config['SECRET_KEY'] = secrets.token_hex(32)
         app.logger.warning('Using a temporary local session key. Set SECRET_KEY in .env to retain sessions between restarts.')
 
-    # Preserve the current SQLite path and existing schema until migrations are introduced.
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     db.init_app(app)
+    Migrate(app, db, directory=str(ROOT / "migrations"))
     login_manager.init_app(app)
     csrf.init_app(app)
 
-    with app.app_context():
-        db.create_all()
-        # Do not create another administrator on an existing installation.
-        username = app.config['ADMIN_USERNAME']
-        password = app.config['ADMIN_PASSWORD']
-        if not Admin.query.first():
-            if bool(username) != bool(password):
-                raise RuntimeError('Set both ADMIN_USERNAME and ADMIN_PASSWORD, or neither.')
-            if username and password:
-                if app.config['PRODUCTION'] and len(password) < 12:
-                    raise RuntimeError('The initial production admin password must contain at least 12 characters.')
-                db.session.add(Admin(username=username, password=generate_password_hash(password)))
-                db.session.commit()
+    if initialize:
+        with app.app_context():
+            initialize_database(app)
 
     @app.route('/')
     def home():
@@ -92,3 +83,24 @@ def create_app(test_config=None):
     register_user_routes(app)
     register_staff_routes(app)
     return app
+
+
+def migration_app():
+    """Run the migration CLI without creating tables or seeding accounts."""
+    return create_app(initialize=False)
+
+
+def initialize_database(app):
+    if not db.inspect(db.engine).get_table_names():
+        upgrade()
+    # Do not create another administrator on an existing installation.
+    username = app.config['ADMIN_USERNAME']
+    password = app.config['ADMIN_PASSWORD']
+    if not Admin.query.first():
+        if bool(username) != bool(password):
+            raise RuntimeError('Set both ADMIN_USERNAME and ADMIN_PASSWORD, or neither.')
+        if username and password:
+            if app.config['PRODUCTION'] and len(password) < 12:
+                raise RuntimeError('The initial production admin password must contain at least 12 characters.')
+            db.session.add(Admin(username=username, password=generate_password_hash(password)))
+            db.session.commit()

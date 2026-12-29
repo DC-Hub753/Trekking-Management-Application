@@ -5,3 +5,4 @@ Werkzeug
 gunicorn
 Flask-WTF
 python-dotenv
+Flask-Migrate
