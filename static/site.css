@@ -77,3 +77,17 @@ header { position: sticky; top: 0; z-index: 100; max-height: 90dvh; overflow-y: 
 #reservation input[name=count] { max-width: 8rem; }
 #reservation input[readonly] { background: var(--paper); }
 #reservation .bar { margin-top: 1.5rem; }
+
+nav a.active{background:#e0ebdb;border-radius:.5rem}
+.toast-message{position:fixed;right:1rem;top:5.5rem;z-index:200;max-width:min(90vw,420px);padding:1rem;border-radius:.7rem;box-shadow:0 6px 24px #0002;transition:opacity .25s}
+.toast-message.fading{opacity:0}.dismiss{background:transparent;color:inherit;padding:.2rem .5rem}
+.table-wrap{overflow-x:auto;background:white;border:1px solid var(--edge);border-radius:.7rem}
+table{width:100%;font-size:.86rem;border-collapse:collapse}th,td{padding:.65rem;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}th{background:#eaf0e6;white-space:nowrap}
+.cover{width:100%;height:210px;object-fit:cover;border-radius:.7rem}.detail-cover{height:clamp(200px,35vw,400px)}
+
+nav a[href$="/dashboard"]::before{content:"◫ ";}nav a[href$="/treks"]::before{content:"△ ";}nav a[href$="/bookings"]::before{content:"▤ ";}nav a[href$="/profile"]::before{content:"○ ";}nav a[href$="/payments"]::before{content:"₹ ";}nav a[href$="/staff"]::before{content:"♧ ";}
+meter{display:block;width:100%;height:1.4rem}
+
+.operations h1{font-size:2rem}table{min-width:850px}td:first-child,td:nth-last-child(2){white-space:nowrap}
+.toast-message:nth-of-type(2){top:10rem}
+.inline-error{padding:1rem;border:1px solid #ae4d2a;border-radius:.6rem;background:#fff1e7;margin:1rem auto}

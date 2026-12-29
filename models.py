@@ -43,6 +43,7 @@ class Staff(UserMixin, db.Model):
     password = db.Column(db.String(255), nullable=False)
     phone = db.Column(db.String(20))
 
+    rejected = db.Column(db.Boolean, default=False)
     approved = db.Column(db.Boolean, default=False)
     blacklisted = db.Column(db.Boolean, default=False)
 
@@ -63,6 +64,9 @@ class Trek(db.Model):
 
     difficulty = db.Column(db.String(20))
 
+    cover = db.Column(db.String(160))
+    creator_id = db.Column(db.Integer)
+    organizer = db.relationship("Staff", foreign_keys="Trek.staff_id")
     description = db.Column(db.Text)
     price = db.Column(db.Integer)
 
@@ -89,6 +93,21 @@ class Booking(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
 
     trek_id = db.Column(db.Integer, db.ForeignKey("treks.id"))
+
+    preference = db.Column(db.String(12))
+    method = db.Column(db.String(20))
+    amount_paid = db.Column(db.Integer)
+    refunded = db.Column(db.Integer)
+
+    @property
+    def initial_due(self):
+        if self.total is None or self.preference is None:
+            return None
+        return (self.total + 4) // 5 if self.preference == "Advance" else self.total
+
+    @property
+    def outstanding(self):
+        return None if self.total is None or self.amount_paid is None else max(0, self.total-self.amount_paid)
 
     price = db.Column(db.Integer)
     payment = db.Column(db.String(12))

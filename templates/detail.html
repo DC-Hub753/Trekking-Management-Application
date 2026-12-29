@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
-<article class="panel">
+<article class="panel"><img class="cover detail-cover" src="{{ '/covers/'~trek.cover if trek.cover else ('/static/local-trail.png' if trek.duration==1 else '/static/trail.png') }}" alt="{{ trek.location }} trek landscape">
 <small>{{ trek.location }} · {{ trek.difficulty }}</small><h1>{{ trek.name }}</h1>
 <p>{{ trek.description or '' }}</p>
-<p>{{ trek.start_date }} – {{ trek.end_date }} · {{ trek.duration }} day{{ 's' if trek.duration != 1 }}</p>
+<p>{{ trek.start_date|datefmt }} – {{ trek.end_date|datefmt }} · {{ trek.duration }} day{{ 's' if trek.duration != 1 }}</p>
 <h3>{{ cost(trek.price) }}</h3><p>Per person · Pay offline</p>
 <div class="bar">
 {% if trek.status != 'Open' or not trek.start_date or trek.start_date <= today %}Booking closed
-{% elif booked %}<a href="/user/history">View your reservation →</a>
+
 {% elif not trek.slots %}Full
 {% else %}{{ trek.slots }} places left
 {% if not role %}<a class="button" href="/login">Sign in to book</a>{% endif %}{% endif %}
 {% if role == 'user' %}<form action="/user/wishlist/{{ trek.id }}" method="post">{{ token() }}{% if saved %}<input type="hidden" name="remove" value="1">{% endif %}<button class="soft">{{ 'Remove from wishlist' if saved else 'Save to wishlist' }}</button></form>{% endif %}
-</div></article>
+</div>{% if booked %}<a href="/user/history">View your reservation →</a>{% endif %}</article>
 {% if role == 'user' and not booked and trek.status == 'Open' and trek.start_date and trek.start_date > today and trek.slots and trek.slots > 0 %}
 <form id="reservation" class="panel" method="post" action="/user/book/{{ trek.id }}"
       data-confirm="Confirm this booking?" data-price="{{ trek.price if trek.price is not none else '' }}">
@@ -32,7 +32,10 @@
       <label>Age<input name="age" type="number" min="1" max="120" required></label>
     </div>
   </template>
-  <div class="bar"><b>Total · <output aria-live="polite">{{ cost(trek.price) }}</output></b>
+  <label>Payment preference<select name="preference"><option>Full</option><option>Advance</option></select></label>
+<label>Preferred offline method<select name="method"><option>UPI</option><option>Cash</option><option>Bank transfer</option></select></label>
+<p id="due" aria-live="polite"></p>
+<div class="bar"><b>Total · <output aria-live="polite">{{ cost(trek.price) }}</output></b>
     <button>Book trek</button></div>
 </form>
 {% endif %}

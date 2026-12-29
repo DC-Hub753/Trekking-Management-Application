@@ -27,3 +27,9 @@ Reuse Flask, Flask-Login, SQLite, SQLAlchemy, Jinja2, Bootstrap, custom CSS and 
 ## Outside this edition
 
 Partial cancellations, attendance, multiple guides per trek, advanced reports, extensive settings, email recovery, dark mode, online payments and new frameworks are excluded. No paid services or production data changes.
+
+## Final refinement
+
+Keep one optional uploaded cover per trek, validated as JPEG, PNG or WebP (5 MB), resized to WebP. Use representative local-hill and mountain fallback artwork where a destination photo has not been uploaded. Public discovery, details and wishlist use photographic cards. Operational pages use searchable tables with filters, sort controls and 20-row pagination. Staff scope includes created or assigned treks. Booked dates, destination and price changes require admin. Admin controls cancellation, approvals, access and refunds.
+
+Reservations select Full or Advance and UPI, Cash or Bank transfer. Minimum proposed advance is ceil(total/5). Preference does not record payment. Verified amounts accumulate to Unpaid, Partially Paid or Paid. Admin alone records refunds. Historical amounts stay unknown. Use toast feedback (3 seconds for success/info, 5 for warnings/errors), manual dismissal and persistent inline form errors. Keep responsive navigation, the approved palette and logo. Review the final local version before any release.

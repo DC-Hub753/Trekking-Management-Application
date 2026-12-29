@@ -25,3 +25,9 @@ Read the [specification](docs/MASTER_SPECIFICATION.md), [checklist](docs/IMPLEME
 The existing [Render site](https://trekking-management-application-sjfe.onrender.com/) tracks the prior release. The entry point remains `gunicorn app:app`. Integration into main and deployment require explicit approval. Review SQLite persistence before release.
 
 [DC-Hub753](https://github.com/DC-Hub753/Trekking-Management-Application)
+
+## Refinement preview
+
+The private three-role preview runs on http://127.0.0.1:5090/login and can be restarted with python -m instance.preview. Its credentials and seed setup are ignored by Git. The portable demo.py remains credential-free. Management tables support search, filters, sorting, pagination and detail actions. Cover uploads require Pillow, accept JPEG/PNG/WebP up to 5 MB, and save resized WebP under ignored instance/covers/. Back up this directory alongside SQLite. Default scenery is representative generated artwork. Upload verified destination photographs for exact locations.
+
+Apply revision 0004 to a verified local database copy using the migration instructions before starting app.py. New payment fields do not invent historical paid amounts. Offline payment preferences are independent of verified payment recording. Review local changes before approving main integration or deployment.

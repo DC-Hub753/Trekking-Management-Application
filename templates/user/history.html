@@ -3,7 +3,7 @@
 <h1>My bookings</h1>
 {% for b in bookings %}<article class="panel"><small>#{{ b.id }} · {{ b.status }}</small>
 <h3>{{ b.trek.name if b.trek else 'Archived trek' }}</h3>
-{% include 'roster.html' %}
+{% include 'roster.html' %}{% include 'payment_summary.html' %}
 <p>{{ b.trek.start_date }} · Total {{ cost(b.total) }} · Offline payment · {{ b.payment or 'Unrecorded' }}</p>
 {% if b.status=='Booked' and b.trek and b.trek.start_date and b.trek.start_date > today and b.trek.status!='Completed' %}
 {{ action('/user/cancel/'~b.id,'Cancel booking','Cancel the entire reservation for '~b.trek.name~'?') }}{% endif %}

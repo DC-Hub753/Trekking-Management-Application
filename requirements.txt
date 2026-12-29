@@ -6,3 +6,4 @@ gunicorn
 Flask-WTF
 python-dotenv
 Flask-Migrate
+Pillow

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<small>My dashboard</small><h1>Welcome, {{ current_user.name }}</h1>
+<img class="cover" src="/static/trail.png" alt="A mountain trail at sunrise"><small>My dashboard</small><h1>Welcome, {{ current_user.name }}</h1>
 <h2>My upcoming treks</h2>
 {% for b in bookings if b.trek and b.trek.start_date and b.trek.start_date >= today and b.trek.status != 'Completed' %}
 <div class="panel bar"><a href="/treks/{{ b.trek_id }}">{{ b.trek.name }}</a>{{ b.trek.start_date }} · {{ b.participant_count }} booked · {{ cost(b.total) }} · {{ b.payment or 'Unrecorded' }}<a href="/user/history">Manage booking</a></div>

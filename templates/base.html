@@ -15,7 +15,7 @@
 {% if role %}<a href="/{{ role }}/dashboard">Dashboard</a>{% endif %}
 {% if role == 'admin' %}
 <a href="/admin/treks">Treks</a><a href="/admin/staff">Staff</a><a href="/admin/users">Users</a><a href="/admin/bookings">Bookings</a><a href="/password">Password</a>
-{% elif role == 'staff' %}<a href="/staff/treks">My treks</a><a href="/staff/profile">Profile</a>
+{% elif role == 'staff' %}<a href="/staff/treks">My Treks</a><a href="/staff/create">Create Trek</a><a href="/staff/bookings">Bookings and Participants</a><a href="/staff/payments">Payments</a><a href="/staff/profile">Profile</a>
 {% else %}
 <a href="/treks">Explore treks</a>
 {% if role == 'user' %}<a href="/user/wishlist">Wishlist</a><a href="/user/history">Bookings</a><a href="/user/profile">Profile</a>
@@ -24,11 +24,11 @@
 {% if role %}<form method="post" action="/logout">{{ token() }}<button class="soft">Sign out</button></form>{% endif %}
 </nav></div></header>
 <main>
-{% for category, message in get_flashed_messages(with_categories=true) %}<div role="status" class="wrap alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+{% for category, message in get_flashed_messages(with_categories=true) %}{% if request.method=='POST' and category in ('danger','warning') %}<div class="wrap inline-error" role="alert">{{ message }}</div>{% else %}<div role="status" class="toast-message alert-{{ category }}" data-category="{{ category }}">{{ message }}<button type="button" class="dismiss" aria-label="Dismiss notification">×</button></div>{% endif %}{% endfor %}
 {% block hero %}{% endblock %}
 <div class="wrap content">{% block content %}{% endblock %}</div>
 </main>
-<footer><div class="wrap bar"><b>TrekNow</b><a href="/treks">Explore treks</a><a href="/#faq">Booking help</a>{% if not role %}<a href="/register-staff">Join as staff</a>{% endif %}</div></footer>
+{% if role not in ('admin','staff') %}<footer><div class="wrap bar"><b>TrekNow</b><span>© {{ today.year }} TrekNow</span><a href="/treks">Explore treks</a><a href="/#faq">Booking help</a>{% if not role %}<a href="/register-staff">Join as staff</a>{% endif %}</div></footer>{% endif %}
 <dialog aria-labelledby="question"><h2 id="question"></h2><form method="dialog">
 <label hidden>Type DELETE to confirm<input autocomplete="off" pattern="DELETE"></label>
 <div class="bar"><button type="button" class="soft" autofocus>Go back</button><button value="yes">Confirm</button></div>

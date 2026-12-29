@@ -18,3 +18,12 @@
 - [x] Verify isolated three-role demo with varied prices and short local walks.
 - [ ] Review staff and admin pages in additional browsers and check accessibility on devices.
 - [ ] Obtain explicit approval before main integration or Render deployment.
+
+- [x] Create pre-refinement tag and verify Git bundle.
+- [x] Rehearse additive payment/cover migration and preserve original data.
+- [x] Add covers, fallback artwork and scoped staff creation/upload.
+- [x] Replace operational booking/trek/account cards with tables and detail actions.
+- [x] Implement advance preference, verified partial payment and admin refund controls.
+- [x] Fix search macro display, add clear controls, toasts and active navigation.
+- [ ] Replace representative fallback artwork with destination-specific photographs where desired.
+- [ ] Obtain final visual acceptance and cross-browser/device review before release.

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <small>Staff dashboard</small><h1>Welcome, {{ current_user.name }}</h1>
-<h2>{{ trek_data|length }} assigned treks</h2>
+<div class="tiles"><div class="panel">{{ trek_data|length }} assigned treks</div><div class="panel">{{ bookings|length }} reservations</div><div class="panel">{{ bookings|selectattr('payment','equalto','Paid')|list|length }} paid reservations</div></div>
+<a href="/staff/create">+ Create Trek</a> · <a href="/staff/payments">Record offline payment</a>
+<div class="tiles"><div class="panel">{{ trek_data|selectattr('trek.start_date')|selectattr('trek.start_date','ge',today)|list|length }} upcoming treks</div><div class="panel">{% set ns=namespace(total=0) %}{% for b in bookings if b.status=='Booked' %}{% set ns.total=ns.total+b.participant_count %}{% endfor %}{{ ns.total }} active participants</div></div><h2>Assigned treks</h2>
 {% for item in trek_data %}<article class="panel bar"><b>{{ item.trek.name }}</b>{{ item.trek.start_date }} · {{ item.registered_users }} active bookings<a href="/staff/participants/{{ item.trek.id }}">Participants →</a></article>{% else %}<p>New assignments will appear here.</p>{% endfor %}
 <a href="/staff/treks">Manage my treks →</a>
 {% endblock %}

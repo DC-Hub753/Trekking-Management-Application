@@ -45,7 +45,8 @@ def test_group_booking_and_cancellation(app, client):
         viewer = app.test_client()
         with viewer.session_transaction() as session:
             session["_user_id"] = role + "-1"
-        page = viewer.get(url).get_data(as_text=True)
+        assert viewer.get(url).status_code == 200
+        page = viewer.get(f"/bookings/{bid}").get_data(as_text=True)
         assert all(s in page for s in ("Devi Rai", "Age 14", "₹747", "Unpaid", "3 participants"))
     assert b"Devi Rai" not in app.test_client().get(f"/treks/{tid}").data
     for _ in range(2):

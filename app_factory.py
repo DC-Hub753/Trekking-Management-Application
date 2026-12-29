@@ -31,7 +31,7 @@ def create_app(test_config=None, *, initialize=True):
         SECRET_KEY=os.environ.get('SECRET_KEY'),
         SQLALCHEMY_DATABASE_URI='sqlite:///' + os.getenv('TREKNOW_DB_PATH', DB_PATH),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
-        MAX_CONTENT_LENGTH=256 * 1024,
+        MAX_CONTENT_LENGTH=6 * 1024 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
         SESSION_COOKIE_SECURE=production,
@@ -55,6 +55,8 @@ def create_app(test_config=None, *, initialize=True):
     Migrate(app, db, directory=str(ROOT / "migrations"))
     login_manager.init_app(app)
     csrf.init_app(app)
+    app.jinja_env.filters["datefmt"] = lambda value: value.strftime("%d %b %Y") if value else "Unscheduled"
+    app.jinja_env.filters["zip_treks"] = lambda ids,treks: [(t.id,t.name) for t in treks]
 
     if initialize:
         with app.app_context():
@@ -125,6 +127,10 @@ def create_app(test_config=None, *, initialize=True):
     register_admin_routes(app)
     register_user_routes(app)
     register_staff_routes(app)
+    from routes.images import cover_file
+    app.add_url_rule('/covers/<name>','cover_file',cover_file)
+    from routes.manage import register
+    register(app)
     return app
 
 
@@ -136,7 +142,7 @@ def migration_app():
 def initialize_database(app):
     if not db.inspect(db.engine).get_table_names():
         upgrade()
-    elif "participants" not in db.inspect(db.engine).get_table_names():
+    elif "cover" not in {c["name"] for c in db.inspect(db.engine).get_columns("treks")}:
         raise RuntimeError("Back up the legacy database and run flask --app app_factory:migration_app db upgrade.")
     # Do not create another administrator on an existing installation.
     username = app.config['ADMIN_USERNAME']

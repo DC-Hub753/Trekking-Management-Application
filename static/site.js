@@ -72,9 +72,23 @@ if (reservation) {
     const price = reservation.dataset.price;
     const total = price === '' ? 'Price on request' : currency.format(Number(price) * size);
     reservation.querySelector('output').value = total;
+    const due = reservation.elements.preference.value === 'Advance' ? Math.ceil(Number(price)*size/5) : Number(price)*size;
+    reservation.querySelector('#due').textContent = price === '' ? 'Amount to be agreed with organizer.' :
+      'Initial amount due · ' + currency.format(due) + ' · Remaining after initial payment · ' + currency.format(Number(price)*size-due);
+
     reservation.dataset.confirm = 'Reserve ' + size + (size === 1 ? ' place' : ' places') +
       ' for ' + document.querySelector('h1').textContent + '? Total · ' + total;
   }
+  reservation.elements.preference.addEventListener('change', updateGroup);
   count.addEventListener('input', updateGroup);
   updateGroup();
+}
+
+for (const toast of document.querySelectorAll('.toast-message')) {
+ const dismiss=()=>{toast.classList.add('fading');setTimeout(()=>toast.remove(),250)};
+ toast.querySelector('button').onclick=dismiss;
+ setTimeout(dismiss,['danger','warning'].includes(toast.dataset.category)?5000:3000);
+}
+for(const a of document.querySelectorAll('nav a')){
+ if(a.pathname===location.pathname){a.classList.add('active');a.setAttribute('aria-current','page');}
 }

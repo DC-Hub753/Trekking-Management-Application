@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<form class="stack panel" method="post">{{ token() }}<h1>My profile</h1>
+<form class="stack panel" method="post" data-confirm="Save your profile changes?">{{ token() }}<h1>My profile</h1>
 {% set editing=true %}{% include 'fields.html' %}
 <label>Current password for email changes<input name="current_password" type="password"></label>
 <button>Save profile</button><a href="/password">Change password</a></form>

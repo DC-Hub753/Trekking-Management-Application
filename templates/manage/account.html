@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+<h1>{{ a.name }}</h1><p>#{{ a.id }} · {{ a.email }} · {{ a.phone or '' }}</p><p>{{ total }} {{ 'assigned treks' if staff else 'bookings' }}</p>
+{% if staff and not a.approved %}{{ action('/admin/approve-staff/'~a.id,'Approve','Approve this staff account?') }}{{ action('/admin/reject-staff/'~a.id,'Reject','Reject this application?') }}{% endif %}
+{% if staff and a.approved %}<a href="/admin/assign-staff/{{ a.id }}">Assign trek</a>{% endif %}
+{% set blocked=a.blacklisted if staff else a.is_blacklisted %}
+<form method="post" action="/admin/blacklist-{{ 'staff' if staff else 'user' }}/{{ a.id }}" data-confirm="Change access for this account?">{{ token() }}{% if blocked %}<input name="restore" type="hidden" value="1">{% endif %}<button>{{ 'Restore access' if blocked else 'Block access' }}</button></form>{% endblock %}

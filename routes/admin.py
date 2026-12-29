@@ -34,7 +34,8 @@ def admin_dashboard():
         total_bookings=total_bookings,
         paid=Booking.query.filter_by(payment='Paid').count(),
         active=Booking.query.filter_by(status='Booked').count(),
-        pending=Staff.query.filter_by(approved=False, blacklisted=False).count()
+        pending=Staff.query.filter_by(approved=False, blacklisted=False).count(),
+        upcoming=Trek.query.filter(Trek.start_date>=date.today()).order_by(Trek.start_date).limit(5).all()
     )
 
 
@@ -73,18 +74,30 @@ def trek_form(trek):
                     db.session.rollback()
                     flash("Availability changed. Review the latest places before saving.", "warning")
                     return redirect(request.path)
+            if isinstance(current_user._get_current_object(), Staff) and trek and Booking.query.filter_by(trek_id=trek.id).first():
+                if (name,location,start,end,price)!=(trek.name,trek.location,trek.start_date,trek.end_date,trek.price):
+                    raise ValueError
+            if isinstance(current_user._get_current_object(),Staff) and trek and trek.status=="Cancelled":
+                raise ValueError
             record = trek or Trek()
+            if not trek and isinstance(current_user._get_current_object(), Staff):
+                record.staff_id = current_user.id
+                record.creator_id = current_user.id
             record.name, record.location, record.difficulty = name, location, level
             record.start_date, record.end_date = start, end
             record.duration = (end - start).days + 1
             record.slots, record.status = slots, status
             record.description, record.price = description, price
+            from routes.images import save_cover
+            cover = save_cover()
+            if cover:
+                record.cover = cover
             db.session.add(record)
             if trek and status == "Completed":
                 Booking.query.filter_by(trek_id=trek.id, status="Booked").update({"status": "Completed"})
             db.session.commit()
             flash("Trek saved.", "success")
-            return redirect(url_for("view_treks"))
+            return redirect(url_for("staff_treks" if isinstance(current_user._get_current_object(),Staff) else "view_treks"))
         except (ValueError, KeyError):
             db.session.rollback()
             flash("Check the trek details, dates, whole rupees and available places.", "warning")
@@ -152,18 +165,18 @@ def delete_trek(id):
 
     if Booking.query.filter_by(trek_id=trek.id).first():
         flash("A trek with booking history cannot be deleted.", "warning")
-        return redirect(url_for("view_treks"))
+        return redirect(url_for("staff_treks" if isinstance(current_user._get_current_object(),Staff) else "view_treks"))
 
     if request.form.get("confirmation") != "DELETE":
         flash("Type DELETE to confirm permanent deletion.", "warning")
-        return redirect(url_for("view_treks"))
+        return redirect(url_for("staff_treks" if isinstance(current_user._get_current_object(),Staff) else "view_treks"))
 
     Wishlist.query.filter_by(trek_id=id).delete()
     # Recheck after acquiring SQLite's write lock, in case a booking just arrived.
     if Booking.query.filter_by(trek_id=id).first():
         db.session.rollback()
         flash("This trek now has booking history.", "warning")
-        return redirect(url_for("view_treks"))
+        return redirect(url_for("staff_treks" if isinstance(current_user._get_current_object(),Staff) else "view_treks"))
     db.session.delete(trek)
 
     db.session.commit()
@@ -228,6 +241,7 @@ def approve_staff(id):
     staff = db.get_or_404(Staff, id)
 
     staff.approved = True
+    staff.rejected = False
 
     db.session.commit()
 
@@ -391,17 +405,36 @@ def payment(id):
     booking = db.get_or_404(Booking, id)
     admin = isinstance(current_user._get_current_object(), Admin)
     if not admin and not (isinstance(current_user._get_current_object(), Staff)
-                          and booking.trek and booking.trek.staff_id == current_user.id):
+                          and booking.trek and (booking.trek.staff_id == current_user.id or booking.trek.creator_id == current_user.id)):
         abort(403)
     target = request.form.get("payment")
-    if target == "Refunded" and not admin:
-        abort(403)
-    if target == "Paid" and booking.status != "Cancelled" and booking.payment in (None, "Unpaid"):
-        booking.payment = "Paid"
-    elif target == "Refunded" and booking.payment == "Paid":
+    if target == "Refunded":
+        if not admin:
+            abort(403)
+        if booking.payment != "Paid" and booking.payment != "Partially Paid":
+            abort(400)
+        booking.refunded = booking.amount_paid
         booking.payment = "Refunded"
     else:
-        abort(400)
+        if booking.status == "Cancelled" or booking.payment == "Refunded":
+            abort(400)
+        amount = request.form.get("amount", type=int)
+        # Preserve the existing full-payment action for older forms.
+        if amount is None and target == "Paid":
+            amount = booking.total
+        if amount is None or amount <= 0 or booking.total is None:
+            abort(400)
+        if booking.amount_paid is None and booking.payment not in (None, "Unpaid"):
+            abort(400)
+        old = booking.amount_paid or 0
+        if old + amount > booking.total:
+            abort(400)
+        changed = Booking.query.filter(Booking.id==id, Booking.amount_paid==booking.amount_paid,
+                                       Booking.payment==booking.payment).update(
+            {"amount_paid":old+amount,"payment":"Paid" if old+amount==booking.total else "Partially Paid"},
+            synchronize_session=False)
+        if not changed:
+            abort(409)
     db.session.commit()
     flash("Offline payment record updated.", "success")
     return redirect(url_for("view_bookings") if admin else url_for("participants", id=booking.trek_id))

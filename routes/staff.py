@@ -13,9 +13,7 @@ from routes.auth import profile
 @staff_required
 def staff_dashboard():
 
-    treks = Trek.query.filter_by(
-        staff_id=current_user.id
-    ).all()
+    treks = Trek.query.filter(db.or_(Trek.staff_id==current_user.id,Trek.creator_id==current_user.id)).all()
 
     trek_data = []
 
@@ -33,7 +31,8 @@ def staff_dashboard():
 
     return render_template(
         "staff/dashboard.html",
-        trek_data=trek_data
+        trek_data=trek_data,
+        bookings=Booking.query.join(Trek).filter(db.or_(Trek.staff_id==current_user.id,Trek.creator_id==current_user.id)).all()
     )
 
 
@@ -44,9 +43,7 @@ def staff_dashboard():
 @staff_required
 def staff_treks():
 
-    treks = Trek.query.filter_by(
-        staff_id=current_user.id
-    ).all()
+    treks = Trek.query.filter(db.or_(Trek.staff_id==current_user.id,Trek.creator_id==current_user.id)).all()
 
     return render_template(
         "staff/assigned_treks.html",
@@ -65,7 +62,7 @@ def update_trek(id):
 
     # Only assigned staff can update
 
-    if trek.staff_id != current_user.id:
+    if trek.staff_id != current_user.id and trek.creator_id != current_user.id:
 
         flash(
             "You are not assigned to this trek.",
@@ -76,38 +73,8 @@ def update_trek(id):
             url_for("staff_treks")
         )
 
-    if request.method == "POST":
-
-        slots = request.form.get("slots", type=int)
-        status = request.form.get("status")
-        if slots is None or not 0 <= slots <= 100000 or status not in ("Open", "Closed", "Completed"):
-            flash("Check the available places and status.", "warning")
-            return redirect(request.path)
-        original = request.form.get("original_slots", trek.slots, type=int)
-        if not Trek.query.filter_by(id=id, staff_id=current_user.id, slots=original).update(
-                {"slots": slots, "status": status}, synchronize_session=False):
-            db.session.rollback()
-            flash("The trek changed. Review it before saving.", "warning")
-            return redirect(request.path)
-        if status == "Completed":
-            Booking.query.filter_by(trek_id=id, status="Booked").update({"status": "Completed"})
-
-        db.session.commit()
-
-        flash(
-            "Trek Updated Successfully",
-            "success"
-        )
-
-        return redirect(
-            url_for("staff_treks")
-        )
-
-    return render_template(
-        "staff/update_trek.html",
-        trek=trek
-    )
-
+    from routes.admin import trek_form
+    return trek_form(trek)
 
 # -----------------------------
 # Participants
@@ -120,7 +87,7 @@ def participants(id):
 
     # Only assigned staff can view participants
 
-    if trek.staff_id != current_user.id:
+    if trek.staff_id != current_user.id and trek.creator_id != current_user.id:
 
         flash(
             "You are not assigned to this trek.",
@@ -131,13 +98,8 @@ def participants(id):
             url_for("staff_treks")
         )
 
-    bookings = Booking.query.filter(Booking.trek_id == id, Booking.status != "Cancelled").all()
-
-    return render_template(
-        "staff/participants.html",
-        bookings=bookings, trek=trek
-    )
-
+    from routes.manage import booking_table
+    return booking_table(id)
 
 # -----------------------------
 # Edit Staff Profile

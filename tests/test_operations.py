@@ -73,12 +73,12 @@ def test_account_lists_and_access_restore(client):
     post(client, "/logout")
     post(client, "/register-staff", name="Guide", email="guide@example.test", phone="", password="staff-passphrase")
     login(client)
-    assert b"Approve" in client.get("/admin/staff").data
-    assert b"Test User" in client.get("/admin/users").data
+    assert b"Approve" in client.get("/admin/account/staff/1").data
+    assert b"Test User" in client.get("/admin/account/user/1").data
     post(client, "/admin/blacklist-user/1")
-    assert b"Restore access" in client.get("/admin/users").data
+    assert b"Restore access" in client.get("/admin/account/user/1").data
     post(client, "/admin/blacklist-user/1", restore="1")
-    assert b"Block access" in client.get("/admin/users").data
+    assert b"Block access" in client.get("/admin/account/user/1").data
 
 
 def test_password_boundary(client):

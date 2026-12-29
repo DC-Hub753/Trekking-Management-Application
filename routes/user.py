@@ -81,6 +81,11 @@ def book_trek(id):
         flash("Enter a name and age from 1 to 120 for every participant.", "warning")
         return redirect(url_for("detail", id=id))
 
+    preference = request.form.get("preference", "Full")
+    method = request.form.get("method", "Cash")
+    if preference not in ("Full", "Advance") or method not in ("UPI", "Cash", "Bank transfer"):
+        flash("Choose a valid offline payment preference.", "warning")
+        return redirect(url_for("detail", id=id))
     # The duplicate check and seat allocation share the same SQLite write.
     uid = current_user.id
     duplicate = Booking.query.filter_by(user_id=uid, trek_id=id, status="Booked").exists()
@@ -93,7 +98,7 @@ def book_trek(id):
         return redirect(url_for("user_treks"))
     trek = db.session.get(Trek, id, populate_existing=True)
     booking = Booking(user_id=uid, trek_id=id, booking_date=today(), status="Booked",
-                      price=trek.price, payment="Unpaid",
+                      price=trek.price, payment="Unpaid", preference=preference, method=method, amount_paid=0, refunded=0,
                       participants=[Participant(name=name, age=int(age))
                                     for name, age in zip(names, ages)])
     total = f"₹{booking.total:,}" if booking.total is not None else "Price on request"
