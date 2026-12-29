@@ -19,13 +19,15 @@ def test_blank_database():
 
 def test_adopt_existing_records():
     with migration_target().app_context():
-        db.create_all()
+        upgrade(revision="0001")
+        with db.engine.begin() as conn:
+            conn.execute(text("DROP TABLE alembic_version"))
         with db.engine.begin() as conn:
             conn.execute(text("INSERT INTO admins VALUES (3, 'original', 'preserved')"))
         upgrade()
         upgrade()
         assert db.session.execute(text("SELECT * FROM admins")).all() == [(3, "original", "preserved")]
-        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0001"
+        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0002"
 
 
 def test_partial_database_refused():

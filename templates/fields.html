@@ -1,0 +1,3 @@
+<label>Full name<input name="name" maxlength="100" value="{{ request.form.get('name', current_user.name if editing else '') }}" required></label>
+<label>Email<input name="email" maxlength="120" type="email" value="{{ request.form.get('email', current_user.email if editing else '') }}" required></label>
+<label>Phone<input name="phone" type="tel" maxlength="20" value="{{ request.form.get('phone', (current_user.phone or '') if editing else '') }}"></label>

@@ -15,7 +15,7 @@ from models import Admin, Staff, User, db
 from routes.admin import register_admin_routes
 from routes.auth import register_auth_routes
 from routes.staff import register_staff_routes
-from routes.user import register_user_routes
+from routes.user import register_user_routes, available, today
 
 
 csrf = CSRFProtect()
@@ -60,7 +60,26 @@ def create_app(test_config=None, *, initialize=True):
 
     @app.route('/')
     def home():
-        return render_template('index.html')
+        return render_template('index.html', treks=available().limit(3).all())
+
+    @app.context_processor
+    def navigation():
+        role = current_user.get_id().split('-')[0] if current_user.is_authenticated else None
+        return dict(role=role, today=today(), logo=(ROOT / 'static/generated-image-2.webp').is_file())
+
+    @app.after_request
+    def headers(response):
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'DENY'
+        if current_user.is_authenticated:
+            response.headers['Cache-Control'] = 'no-store'
+        return response
+
+    @app.errorhandler(403)
+    @app.errorhandler(404)
+    @app.errorhandler(500)
+    def error_page(error):
+        return render_template("errors/status.html", code=error.code), error.code
 
     @app.before_request
     def enforce_account_status():
@@ -93,6 +112,8 @@ def migration_app():
 def initialize_database(app):
     if not db.inspect(db.engine).get_table_names():
         upgrade()
+    elif "wishlist" not in db.inspect(db.engine).get_table_names():
+        raise RuntimeError("Back up the legacy database and run flask --app app_factory:migration_app db upgrade.")
     # Do not create another administrator on an existing installation.
     username = app.config['ADMIN_USERNAME']
     password = app.config['ADMIN_PASSWORD']

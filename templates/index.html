@@ -1,37 +1,18 @@
-{% extends 'base.html' %}
-
-{% block title %}
-Home
+{% extends "base.html" %}
+{% block hero %}
+<section class="hero"><div class="wrap"><small>Guided treks in India</small>
+<h1>Find your<br>next trail<span>.</span></h1>
+<p>Explore the routes, pick a date and reserve your place.</p>
+<a class="button" href="/treks">Explore treks →</a></div></section>
 {% endblock %}
-
 {% block content %}
-
-<div class="text-center">
-
-<h1 class="display-4">
-
-🏔 Trekking Management System
-
-</h1>
-
-<p class="lead">
-
-Welcome to the Trekking Management Application
-
-</p>
-
-<hr>
-
-<p>
-
-Book treks easily.
-
-Manage treks efficiently.
-
-Adventure starts here.
-
-</p>
-
-</div>
-
+<div class="lift">{{ search() }}</div>
+<div class="bar"><h2>Upcoming treks</h2><a href="/treks">View all →</a></div>
+{{ cards(treks) }}
+<section id="about"><small>About TrekNow</small><h2>From the first search to the trailhead</h2>
+<p>Compare routes by difficulty, save your favourites and book directly with our trekking team. Your dashboard keeps your dates and offline payment records together.</p></section>
+<section id="faq"><h2>Before you book</h2>
+<details><summary>How do I reserve a place?</summary>Sign in as a trekker, choose an open trek and confirm one place. Each trekker needs an individual account.</details>
+<details><summary>When do I pay?</summary>Your booking is confirmed immediately. Arrange payment directly with the team and check its status under Bookings.</details>
+<details><summary>Can I cancel?</summary>Open Bookings and cancel before the start date in India. Contact the team about any offline refund.</details></section>
 {% endblock %}

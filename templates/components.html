@@ -1,0 +1,22 @@
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro action(path, label, question='', style='soft') %}
+<form method="post" action="{{ path }}" {% if question %}data-confirm="{{ question }}"{% endif %}>{{ token() }}<button class="{{ style }}">{{ label }}</button></form>
+{% endmacro %}
+{% macro cost(price) %}{{ '₹{:,}'.format(price) if price is not none else 'Price on request' }}{% endmacro %}
+{% macro search() %}
+<form class="panel search" action="/treks">
+<label>Destination or trek<input name="search" placeholder="Where do you want to go?" value="{{ request.args.get('search','') }}"></label>
+<label>Difficulty<select name="difficulty"><option value="">All levels</option>{% for d in ['Easy','Moderate','Hard'] %}<option {{ 'selected' if request.args.get('difficulty')==d }}>{{ d }}</option>{% endfor %}</select></label>
+<button>Find treks →</button></form>
+{% endmacro %}
+{% macro cards(treks) %}
+<div class="tiles">
+{% for t in treks %}
+<article class="panel"><small>{{ t.location }} · {{ t.difficulty }}</small>
+<h3><a href="/treks/{{ t.id }}">{{ t.name }}</a></h3>
+<p>{{ t.start_date or 'Dates pending' }} · {{ t.duration }} day{{ 's' if t.duration != 1 }}</p>
+<div class="bar"><b>{{ cost(t.price) }}</b><a href="/treks/{{ t.id }}">View trek →</a></div>
+</article>
+{% else %}<p class="empty">No matching treks right now. Try another destination or check back for new dates.</p>{% endfor %}
+</div>
+{% endmacro %}

@@ -3,6 +3,7 @@ from flask_login import current_user
 
 from models import db, Staff, Trek, Booking
 from config import staff_required
+from routes.auth import profile
 
 
 # -----------------------------
@@ -139,38 +140,8 @@ def participants(id):
 @staff_required
 def edit_staff_profile():
 
-    staff = Staff.query.get_or_404(
-        current_user.id
-    )
+    return profile()
 
-    if request.method == "POST":
-
-        staff.name = request.form["name"]
-
-        staff.email = request.form["email"]
-
-        staff.phone = request.form["phone"]
-
-        db.session.commit()
-
-        flash(
-            "Profile Updated Successfully.",
-            "success"
-        )
-
-        return redirect(
-            url_for("staff_dashboard")
-        )
-
-    return render_template(
-        "staff/edit_profile.html",
-        staff=staff
-    )
-
-
-# -----------------------------
-# Route Registration
-# -----------------------------
 
 def register_staff_routes(app):
 

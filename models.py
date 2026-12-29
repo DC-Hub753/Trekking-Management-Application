@@ -63,6 +63,9 @@ class Trek(db.Model):
 
     difficulty = db.Column(db.String(20))
 
+    description = db.Column(db.Text)
+    price = db.Column(db.Integer)
+
     duration = db.Column(db.Integer)
 
     slots = db.Column(db.Integer)
@@ -87,6 +90,16 @@ class Booking(db.Model):
 
     trek_id = db.Column(db.Integer, db.ForeignKey("treks.id"))
 
+    price = db.Column(db.Integer)
+    payment = db.Column(db.String(12))
+    trek = db.relationship(Trek, lazy="joined")
+    user = db.relationship(User, lazy="joined")
+
     booking_date = db.Column(db.Date)
 
     status = db.Column(db.String(20), default="Booked")
+
+
+class Wishlist(db.Model):
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
+    trek_id = db.Column(db.Integer, db.ForeignKey("treks.id"), primary_key=True)

@@ -1,4 +1,11 @@
-from datetime import date
+from datetime import datetime, timedelta, timezone
+from routes.auth import profile
+from models import Wishlist
+
+
+def today():
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+
 
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import current_user
@@ -14,261 +21,104 @@ from config import user_required
 @user_required
 def user_dashboard():
 
-    available_treks = Trek.query.filter_by(status="Open").all()
+    bookings = Booking.query.filter_by(user_id=current_user.id, status="Booked").all()
+    return render_template("user/dashboard.html", bookings=bookings, treks=available().limit(3).all())
 
-    bookings = Booking.query.filter_by(
-        user_id=current_user.id
-    ).all()
 
-    booked_treks = []
-
-    for booking in bookings:
-        if booking.status == "Booked":
-            trek = Trek.query.get(booking.trek_id)
-            if trek:
-                booked_treks.append(trek)
-
-    return render_template(
-        "user/dashboard.html",
-        available_treks=available_treks,
-        booked_treks=booked_treks
-    )
-
-# -----------------------------
-# View Available Treks
-# -----------------------------
-
-@user_required
-def user_treks():
-
-    search = request.args.get("search", "")
+def explore():
+    search = request.args.get("search", "").strip()[:100]
     difficulty = request.args.get("difficulty", "")
-
-    query = Trek.query.filter_by(status="Open")
-
+    query = available()
     if search:
-        query = query.filter(
-            (Trek.name.ilike(f"%{search}%")) |
-            (Trek.location.ilike(f"%{search}%"))
-        )
-
+        query = query.filter(Trek.name.icontains(search, autoescape=True) |
+                             Trek.location.icontains(search, autoescape=True))
     if difficulty:
         query = query.filter_by(difficulty=difficulty)
-
-    treks = query.all()
-
-    return render_template(
-        "user/view_treks.html",
-        treks=treks,
-        search=search,
-        difficulty=difficulty
-    )
+    return render_template("user/view_treks.html", treks=query.all(), search=search, difficulty=difficulty)
 
 
-# -----------------------------
-# Edit Profile
-# -----------------------------
+def available():
+    return Trek.query.filter(Trek.status == "Open", Trek.start_date > today()).order_by(Trek.start_date)
+
+
+def detail(id):
+    trek = db.get_or_404(Trek, id)
+    saved = isinstance(current_user._get_current_object(), User) and db.session.get(Wishlist, (current_user.id, id))
+    return render_template("detail.html", trek=trek, saved=saved)
+
+
+@user_required
+def wishlist():
+    treks = Trek.query.join(Wishlist).filter(Wishlist.user_id == current_user.id).all()
+    return render_template("wishlist.html", treks=treks)
+
+
+@user_required
+def save_trek(id):
+    db.get_or_404(Trek, id)
+    key = (current_user.id, id)
+    if request.form.get("remove"):
+        Wishlist.query.filter_by(user_id=key[0], trek_id=id).delete()
+    else:
+        db.session.execute(db.insert(Wishlist).prefix_with("OR IGNORE").values(user_id=key[0], trek_id=id))
+    db.session.commit()
+    return redirect(url_for("detail", id=id))
+
 
 @user_required
 def edit_profile():
+    return profile()
 
-    user = User.query.get_or_404(
-        current_user.id
-    )
-
-    if request.method == "POST":
-
-        user.name = request.form["name"]
-
-        user.email = request.form["email"]
-
-        user.phone = request.form["phone"]
-
-        db.session.commit()
-
-        flash(
-            "Profile Updated Successfully.",
-            "success"
-        )
-
-        return redirect(
-            url_for("user_dashboard")
-        )
-
-    return render_template(
-        "user/edit_profile.html",
-        user=user
-    )
-
-
-# -----------------------------
-# Book Trek
-# -----------------------------
 
 @user_required
 def book_trek(id):
-
-    trek = Trek.query.get_or_404(id)
-
-    # Prevent duplicate booking
-
-    existing = Booking.query.filter_by(
-        user_id=current_user.id,
-        trek_id=trek.id,
-        status="Booked"
-    ).first()
-
-    if existing:
-
-        flash(
-            "You have already booked this trek.",
-            "warning"
-        )
-
-        return redirect(
-            url_for("user_treks")
-        )
-
-    # Check trek status
-
-    if trek.status != "Open":
-
-        flash(
-            "This trek is not currently open for booking.",
-            "danger"
-        )
-
-        return redirect(
-            url_for("user_treks")
-        )
-
-    # Check slots
-
-    if trek.slots <= 0:
-
-        flash(
-            "No slots available.",
-            "danger"
-        )
-
-        return redirect(
-            url_for("user_treks")
-        )
-
-    booking = Booking(
-
-        user_id=current_user.id,
-
-        trek_id=trek.id,
-
-        booking_date=date.today(),
-
-        status="Booked"
-    )
-
-    trek.slots -= 1
-
-    db.session.add(booking)
-
+    # A single SQLite write serializes both the last seat and duplicate checks.
+    uid = current_user.id
+    duplicate = Booking.query.filter_by(user_id=uid, trek_id=id, status="Booked").exists()
+    changed = Trek.query.filter(Trek.id == id, Trek.status == "Open", Trek.slots > 0,
+                                Trek.start_date > today(), ~duplicate).update(
+        {Trek.slots: Trek.slots - 1}, synchronize_session=False)
+    if not changed:
+        db.session.rollback()
+        flash("No place available or already booked.", "warning")
+        return redirect(url_for("user_treks"))
+    trek = db.session.get(Trek, id, populate_existing=True)
+    db.session.add(Booking(user_id=uid, trek_id=id, booking_date=today(), status="Booked",
+                           price=trek.price, payment="Unpaid"))
     db.session.commit()
+    flash("Your place is confirmed. Payment is offline.", "success")
+    return redirect(url_for("booking_history"))
 
-    flash(
-        "Trek Booked Successfully!",
-        "success"
-    )
-
-    return redirect(
-        url_for("user_treks")
-    )
-
-
-# -----------------------------
-# Cancel Booking
-# -----------------------------
 
 @user_required
 def cancel_booking(id):
+    future = db.select(Trek.id).where(Trek.start_date > today(), Trek.status != "Completed")
+    changed = Booking.query.filter(Booking.id == id, Booking.user_id == current_user.id,
+                                   Booking.status == "Booked", Booking.trek_id.in_(future)).update(
+        {Booking.status: "Cancelled"}, synchronize_session=False)
+    if changed:
+        booking = db.session.get(Booking, id)
+        Trek.query.filter_by(id=booking.trek_id).update({Trek.slots: Trek.slots + 1})
+        db.session.commit()
+        flash("Booking cancelled.", "success")
+    else:
+        db.session.rollback()
+        flash("This booking cannot be cancelled.", "warning")
+    return redirect(url_for("booking_history"))
 
-    booking = Booking.query.get_or_404(id)
-
-    if booking.user_id != current_user.id:
-
-        flash(
-            "You cannot cancel this booking.",
-            "danger"
-        )
-
-        return redirect(
-            url_for("booking_history")
-        )
-
-    if booking.status != "Booked":
-
-        flash(
-            "This booking cannot be cancelled.",
-            "warning"
-        )
-
-        return redirect(
-            url_for("booking_history")
-        )
-
-    trek = Trek.query.get(
-        booking.trek_id
-    )
-
-    if trek:
-
-        trek.slots += 1
-
-    booking.status = "Cancelled"
-
-    db.session.commit()
-
-    flash(
-        "Booking Cancelled Successfully.",
-        "success"
-    )
-
-    return redirect(
-        url_for("booking_history")
-    )
-
-
-# -----------------------------
-# Booking History
-# -----------------------------
 
 @user_required
 def booking_history():
+    bookings = Booking.query.filter_by(user_id=current_user.id).order_by(Booking.id.desc()).all()
+    return render_template("user/history.html", bookings=bookings)
 
-    bookings = Booking.query.filter_by(
-        user_id=current_user.id
-    ).all()
-
-    booking_treks = {}
-
-    for booking in bookings:
-
-        trek = Trek.query.get(
-            booking.trek_id
-        )
-
-        booking_treks[booking.id] = trek
-
-    return render_template(
-        "user/history.html",
-        bookings=bookings,
-        booking_treks=booking_treks
-    )
-
-
-# -----------------------------
-# Route Registration
-# -----------------------------
 
 def register_user_routes(app):
 
+    app.add_url_rule("/treks", "explore", explore)
+    app.add_url_rule("/treks/<int:id>", "detail", detail)
+    app.add_url_rule("/user/wishlist", "wishlist", wishlist)
+    app.add_url_rule("/user/wishlist/<int:id>", "save_trek", save_trek, methods=["POST"])
     app.add_url_rule(
         "/user/dashboard",
         "user_dashboard",
@@ -278,7 +128,7 @@ def register_user_routes(app):
     app.add_url_rule(
         "/user/treks",
         "user_treks",
-        user_treks
+        user_required(explore)
     )
 
     app.add_url_rule(

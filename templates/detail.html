@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="panel">
+<small>{{ trek.location }} · {{ trek.difficulty }}</small><h1>{{ trek.name }}</h1>
+<p>{{ trek.description or '' }}</p>
+<p>{{ trek.start_date }} – {{ trek.end_date }} · {{ trek.duration }} days</p>
+<h3>{{ cost(trek.price) }}</h3><p>Per person · Pay offline</p>
+<div class="bar">
+{% if trek.status != 'Open' or not trek.start_date or trek.start_date <= today %}Booking closed
+{% elif not trek.slots %}Full
+{% else %}{{ trek.slots }} places left
+{% if role == 'user' %}{{ action('/user/book/'~trek.id,'Book trek','Reserve one place on '~trek.name~'?', 'primary') }}
+{% elif not role %}<a class="button" href="/login">Sign in to book</a>{% endif %}{% endif %}
+{% if role == 'user' %}<form action="/user/wishlist/{{ trek.id }}" method="post">{{ token() }}{% if saved %}<input type="hidden" name="remove" value="1">{% endif %}<button class="soft">{{ 'Remove from wishlist' if saved else 'Save to wishlist' }}</button></form>{% endif %}
+</div></article>
+{% endblock %}
