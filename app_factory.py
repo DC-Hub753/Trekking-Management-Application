@@ -61,6 +61,9 @@ def create_app(test_config=None, *, initialize=True):
     from admin_credentials import register as register_admin_credentials
     register_admin_credentials(app)
 
+    from routes.pwa import register as register_pwa
+    register_pwa(app)
+
     if initialize:
         with app.app_context():
             initialize_database(app)
@@ -79,7 +82,7 @@ def create_app(test_config=None, *, initialize=True):
     def headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
-        if request.endpoint != "static" and current_user.is_authenticated:
+        if request.endpoint not in {"static", "pwa_manifest", "pwa_worker", "pwa_offline"}:
             response.headers['Cache-Control'] = 'no-store'
         return response
 
@@ -111,7 +114,7 @@ def create_app(test_config=None, *, initialize=True):
 
     @app.before_request
     def enforce_account_status():
-        if request.endpoint == "static":
+        if request.endpoint in {"static", "pwa_manifest", "pwa_worker", "pwa_offline"}:
             return None
         # Check current database state on every authenticated request, not just login.
         if isinstance(current_user._get_current_object(), User) and current_user.is_blacklisted:

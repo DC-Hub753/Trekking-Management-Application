@@ -45,3 +45,14 @@
 
 - [x] Prepare private administrator input, in-place environment sync and database singleton enforcement.
 - [ ] User privately enters preferred credentials in local console and Render Environment; save only until release approval.
+
+### Progressive Web App
+
+- [x] Branded manifest, standalone display, standard/maskable PNG icons and Apple touch icon.
+- [x] Minimal static offline screen with a strict cache allowlist; dynamic pages use no-store.
+- [x] Keep authentication, bookings, payments and all database operations online with no queued writes.
+- [x] Test manifest delivery, icon dimensions, security headers and worker cache/network behaviour.
+- [x] Observe Chrome's native Install TrekNow icon and installed standalone window.
+- [x] Verify generic offline navigation with the local demo server unavailable, then restore it.
+- [ ] Verify installation on physical Android/iOS devices after an approved HTTPS release.
+- [ ] Obtain explicit approval before pushing, merging main or deploying.
