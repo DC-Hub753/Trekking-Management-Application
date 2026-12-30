@@ -1,0 +1,31 @@
+# Free portfolio hosting has an ephemeral filesystem. See docs/RELEASE.md.
+services:
+  - type: web
+    name: treknow
+    runtime: python
+    plan: free
+    region: oregon
+    branch: development
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m flask --app app_factory:migration_app db upgrade && gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PORTFOLIO_MODE
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        fromService:
+          name: Trekking-Management-Application
+          type: web
+          envVarKey: ADMIN_USERNAME
+      - key: ADMIN_PASSWORD
+        fromService:
+          name: Trekking-Management-Application
+          type: web
+          envVarKey: ADMIN_PASSWORD
+      - key: ADMIN_CREDENTIALS_REVISION
+        value: "1"

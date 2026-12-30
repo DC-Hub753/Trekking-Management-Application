@@ -56,3 +56,17 @@
 - [x] Verify generic offline navigation with the local demo server unavailable, then restore it.
 - [ ] Verify installation on physical Android/iOS devices after an approved HTTPS release.
 - [ ] Obtain explicit approval before pushing, merging main or deploying.
+
+### Approved portfolio release
+
+- [x] Explicit release, main merge, push, repository rename and free ephemeral SQLite hosting approval received.
+- [x] Confirm My Workspace and inspect the existing service without changing its credentials.
+- [x] Back up local original/development databases and verify a complete Git bundle.
+- [x] Rehearse migration 0007 twice on a separate copy and compare all original values.
+- [x] Add portfolio notice and environment-based single-admin/public-trek recreation without demo accounts.
+- [x] Pin runtime dependencies and review the Pillow audit finding documented in RELEASE.md.
+- [x] Check mobile home/sign-in presentation and menu access at 390 px.
+- [ ] Complete final regression run, push release candidate and verify new branded Render service.
+- [ ] Verify live workflows and PWA, then merge/push main and configure automatic deployments.
+- [ ] Rename GitHub repository, update remote/links and verify Render connection.
+- [ ] Publish v1.0.0 tag and final release evidence.

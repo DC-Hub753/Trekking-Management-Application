@@ -12,7 +12,7 @@ from flask_login import current_user, logout_user
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 from config import DB_PATH, login_manager
-from models import Admin, Staff, User, db
+from models import Admin, Staff, Trek, User, db
 from routes.admin import register_admin_routes
 from routes.auth import COMMON_PASSWORDS, hash_new, register_auth_routes
 from routes.staff import register_staff_routes
@@ -42,6 +42,7 @@ def create_app(test_config=None, *, initialize=True):
         ADMIN_PASSWORD=os.environ.get('ADMIN_PASSWORD'),
         ADMIN_CREDENTIALS_REVISION=os.environ.get('ADMIN_CREDENTIALS_REVISION'),
         PRODUCTION=production,
+        PORTFOLIO_MODE=os.environ.get('PORTFOLIO_MODE', '').lower() == 'true',
     )
     if test_config:
         app.config.update(test_config)
@@ -149,7 +150,8 @@ def migration_app():
 
 
 def initialize_database(app):
-    if not db.inspect(db.engine).get_table_names():
+    fresh_database = not db.inspect(db.engine).get_table_names()
+    if fresh_database:
         upgrade()
     elif "approval" not in {c["name"] for c in db.inspect(db.engine).get_columns("treks")}:
         raise RuntimeError("Back up the legacy database and run flask --app app_factory:migration_app db upgrade.")
@@ -158,6 +160,8 @@ def initialize_database(app):
     # Do not create another administrator on an existing installation.
     username = app.config['ADMIN_USERNAME']
     password = app.config['ADMIN_PASSWORD']
+    if app.config['PRODUCTION'] and app.config['PORTFOLIO_MODE'] and not (username and password):
+        raise RuntimeError('Portfolio deployment requires ADMIN_USERNAME and ADMIN_PASSWORD in the environment.')
     if Admin.query.count() > 1:
         raise RuntimeError("Only one administrator is permitted. No accounts were changed.")
     if not Admin.query.first():
@@ -168,3 +172,6 @@ def initialize_database(app):
             update_administrator(username, password)
     from admin_credentials import synchronize_configured_revision
     synchronize_configured_revision(app)
+    if app.config['PORTFOLIO_MODE'] and not Trek.query.first():
+        from portfolio import seed_public_treks
+        seed_public_treks()
