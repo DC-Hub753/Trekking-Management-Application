@@ -40,6 +40,7 @@ def create_app(test_config=None, *, initialize=True):
         REMEMBER_COOKIE_SECURE=production,
         ADMIN_USERNAME=os.environ.get('ADMIN_USERNAME'),
         ADMIN_PASSWORD=os.environ.get('ADMIN_PASSWORD'),
+        ADMIN_CREDENTIALS_REVISION=os.environ.get('ADMIN_CREDENTIALS_REVISION'),
         PRODUCTION=production,
     )
     if test_config:
@@ -57,6 +58,8 @@ def create_app(test_config=None, *, initialize=True):
     csrf.init_app(app)
     app.jinja_env.filters["datefmt"] = lambda value: value.strftime("%d %b %Y") if value else "Unscheduled"
     app.jinja_env.filters["zip_treks"] = lambda ids,treks: [(t.id,t.name) for t in treks]
+    from admin_credentials import register as register_admin_credentials
+    register_admin_credentials(app)
 
     if initialize:
         with app.app_context():
@@ -147,12 +150,18 @@ def initialize_database(app):
         upgrade()
     elif "approval" not in {c["name"] for c in db.inspect(db.engine).get_columns("treks")}:
         raise RuntimeError("Back up the legacy database and run flask --app app_factory:migration_app db upgrade.")
+    elif "credential_revision" not in {c["name"] for c in db.inspect(db.engine).get_columns("admins")}:
+        raise RuntimeError("Back up the database and run flask --app app_factory:migration_app db upgrade.")
     # Do not create another administrator on an existing installation.
     username = app.config['ADMIN_USERNAME']
     password = app.config['ADMIN_PASSWORD']
+    if Admin.query.count() > 1:
+        raise RuntimeError("Only one administrator is permitted. No accounts were changed.")
     if not Admin.query.first():
         if bool(username) != bool(password):
             raise RuntimeError('Set both ADMIN_USERNAME and ADMIN_PASSWORD, or neither.')
         if username and password:
-            db.session.add(Admin(username=username, password=hash_new(password)))
-            db.session.commit()
+            from admin_credentials import update_administrator
+            update_administrator(username, password)
+    from admin_credentials import synchronize_configured_revision
+    synchronize_configured_revision(app)

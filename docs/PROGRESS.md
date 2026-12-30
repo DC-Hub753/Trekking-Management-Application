@@ -50,3 +50,13 @@ Final Round 2 evidence: 58 regression tests passed, followed by 17 focused check
 Added an inline Assign Staff selector/action only for approved, unassigned treks. Choices exclude pending, rejected and blocked staff. The admin-only POST route rechecks eligibility and acquires the SQLite write lock before using the existing assignment/history helper. Stale submissions cannot replace an existing assignment. No schema or original database changes.
 
 The relevant assignment, permission, phone and approval suite passed 24 tests. Browser verification confirmed a named selection, cancellation of the dialog, successful confirmation, and the assigned name replacing the control. Separate isolated preview runs on port 5092; the prior demo remains on 5091. This change is prepared for release review. Push, merge and deployment still require explicit approval.
+
+## Private administrator configuration
+
+Confirmed the existing Trekking-Management-Application Render service and audited only environment key names. ADMIN_USERNAME, ADMIN_PASSWORD and SECRET_KEY are present. No values were requested and no remote variables, database or deployments were changed.
+
+Added hidden-input configure-admin commands and explicit environment synchronization preserving the existing account ID. Optional --demo saves only a hash and username in ignored instance/demo-admin.json for the isolated preview. Revision 0006 enforces one admin with unique/check constraints, refuses multiple existing admins without removal, and was rehearsed twice on a copy before updating the local development copy. All original column values and administrator IDs compared equal. Original trekking.db unchanged.
+
+Focused tests cover private prompts, output redaction, hash storage, unchanged account ID, idempotency, invalid input, missing environment values, duplicate admins and safe refusal of an inconsistent legacy database. Preferred credentials still require direct private entry by the user. Production activation remains pending release approval. The current free service has no Shell; revision 0007 tracks ADMIN_CREDENTIALS_REVISION so approved startup can update the existing account once without a paid service or repeated password resets.
+
+Administrator configuration verification completed with 77 regression tests, including private entry and revision-controlled production rotation. The final migration rehearsal preserved original values and account IDs. Preferred values remain pending private user entry; no production configuration or account was changed by the assistant.

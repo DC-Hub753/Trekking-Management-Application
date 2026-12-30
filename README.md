@@ -43,3 +43,5 @@ Staff-created treks require admin approval. Authorship survives unassignment but
 Destination assets are in static/destinations/. sources.json records the Commons source, author, license, original file and transformations. The /photo-credits page links every source and license. Adapted images retain their stated Creative Commons license. Existing uploaded covers are preserved. Unknown destinations use neutral-cover.svg. The original trail.png hero is used only by the landing hero.
 
 Admin can now select approved, active staff directly in the trek management table for approved, unassigned treks and confirm using the shared dialog. Existing assignment permissions and history are reused.
+
+Private administrator setup is documented in [ADMIN_CREDENTIALS.md](docs/ADMIN_CREDENTIALS.md). Use hidden console prompts locally and Render Environment fields for production. Revisions 0006–0007 enforce a single admin and apply an intentional ADMIN_CREDENTIALS_REVISION once at production startup after an approved release.

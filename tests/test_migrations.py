@@ -26,8 +26,8 @@ def test_adopt_existing_records():
             conn.execute(text("INSERT INTO admins VALUES (3, 'original', 'preserved')"))
         upgrade()
         upgrade()
-        assert db.session.execute(text("SELECT * FROM admins")).all() == [(3, "original", "preserved")]
-        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0005"
+        assert db.session.execute(text("SELECT id, username, password FROM admins")).all() == [(3, "original", "preserved")]
+        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0007"
 
 
 def test_partial_database_refused():

@@ -9,8 +9,14 @@ db = SQLAlchemy()
 
 class Admin(UserMixin, db.Model):
     __tablename__ = "admins"
+    __table_args__ = (
+        db.UniqueConstraint("singleton", name="uq_admin_singleton"),
+        db.CheckConstraint("singleton = 1", name="ck_admin_singleton"),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
+    singleton = db.Column(db.Integer, nullable=False, default=1, server_default="1")
+    credential_revision = db.Column(db.String(80))
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
 

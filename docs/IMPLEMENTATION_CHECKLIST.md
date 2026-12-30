@@ -42,3 +42,6 @@
 - [x] Private staff submissions, approval/rejection/resubmission and published-data preservation.
 - [x] Staff Help & FAQ and responsive layout checks.
 - [ ] Complete physical-device and Safari/Firefox review where available; final release approval remains required.
+
+- [x] Prepare private administrator input, in-place environment sync and database singleton enforcement.
+- [ ] User privately enters preferred credentials in local console and Render Environment; save only until release approval.
