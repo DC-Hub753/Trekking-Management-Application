@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
-<article class="panel"><img class="cover detail-cover" src="{{ '/covers/'~trek.cover if trek.cover else ('/static/local-trail.png' if trek.duration==1 else '/static/trail.png') }}" alt="{{ trek.location }} trek landscape">
-<small>{{ trek.location }} · {{ trek.difficulty }}</small><h1>{{ trek.name }}</h1>
+<article class="panel"><img class="cover detail-cover" src="{{ destination_photo(trek).url }}" alt="{{ destination_photo(trek).alt }}">
+{% set image=destination_photo(trek) %}{% if image.credit %}<p class="photo-credit"><a href="{{ image.credit.source }}">{{ image.credit.author }}</a> · <a href="{{ image.credit.license_url }}">{{ image.credit.license }}</a> · resized</p>{% endif %}<small>{{ trek.location }} · {{ trek.difficulty }}</small><h1>{{ trek.name }}</h1>
 <p>{{ trek.description or '' }}</p>
 <p>{{ trek.start_date|datefmt }} – {{ trek.end_date|datefmt }} · {{ trek.duration }} day{{ 's' if trek.duration != 1 }}</p>
 <h3>{{ cost(trek.price) }}</h3><p>Per person · Pay offline</p>

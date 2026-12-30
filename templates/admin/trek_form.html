@@ -1,11 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
-<form enctype="multipart/form-data" method="post" class="panel stack" data-confirm="Save these trek details?">{{ token() }}<h1>{{ 'Edit' if trek else 'Add' }} trek</h1>
+<form enctype="multipart/form-data" method="post" class="panel stack" data-confirm="Save these trek details?">{{ token() }}<h1>{{ 'Edit' if trek else 'Submit' if role=='staff' else 'Add' }} trek</h1>
 {% for name,title,kind in [('name','Trek name','text'),('location','Destination','text'),('start_date','Start date','date'),('end_date','End date','date'),('price','Price in whole rupees','number')] %}
 <label>{{ title }}<input type="{{ kind }}" name="{{ name }}" value="{{ request.form.get(name, trek[name] if trek and trek[name]!=none else '') }}" {{ 'required' if name!='price' }} {% if kind=='number' %}min="0"{% endif %}></label>
 {% endfor %}
 <label>Difficulty<select name="difficulty">{% for d in ['Easy','Moderate','Hard'] %}<option {{ 'selected' if request.form.get('difficulty',trek.difficulty)==d }}>{{ d }}</option>{% endfor %}</select></label>
 <label>Description<textarea name="description" maxlength="2000">{{ request.form.get('description',trek.description or '') }}</textarea></label>
 {% include 'availability.html' %}
-<label>Cover image · JPEG, PNG or WebP, up to 5 MB<input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label><button>Save trek</button></form>
-{% if trek and role=='admin' %}<form method="post" action="/admin/cancel-trek/{{ trek.id }}" data-confirm="Cancel this trek and all active reservations?">{{ token() }}<label>Cancellation reason<input name="reason" required></label><button>Cancel trek</button></form><form method="post" action="/admin/delete-trek/{{ trek.id }}" data-delete data-confirm="Permanently delete this trek?">{{ token() }}<input type="hidden" name="confirmation"><button>Delete trek</button></form>{% endif %}{% endblock %}
+<label>Cover image · JPEG, PNG or WebP, up to 5 MB<input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label><button>{{ "Submit for approval" if role=="staff" and (not trek or trek.approval!="Approved") else "Save trek" }}</button></form>
+{% if trek %}<div class="stack management-actions">
+{% if trek.review_reason %}<p class="inline-error">{{ trek.approval }} · {{ trek.review_reason }}</p>{% endif %}
+{% if role=='admin' and trek.approval!='Approved' %}
+{{ action('/admin/treks/'~trek.id~'/review-approve','Approve submission','Approve and assign to creator?') }}
+<form method="post" action="/admin/treks/{{ trek.id }}/review" data-reason data-confirm="Reject this submission?">{{ token() }}<input type="hidden" name="decision" value="Reject"><input type="hidden" name="reason"><button class="danger">Reject submission</button></form>
+{% endif %}
+{% if role=='admin' and trek.staff_id %}{{ action('/admin/treks/'~trek.id~'/unassign','Unassign current staff','Revoke this staff assignment?') }}{% endif %}
+{% if role=='admin' and trek.approval=='Approved' and trek.status not in ('Completed','Cancelled') %}
+<form method="post" action="/admin/cancel-trek/{{ trek.id }}" data-reason data-confirm="Cancel this trek and all active reservations?">{{ token() }}<input name="reason" type="hidden"><button class="danger">Cancel trek</button></form>{% endif %}
+{% if role=='admin' and not has_history %}
+<form method="post" action="/admin/delete-trek/{{ trek.id }}" data-delete data-confirm="Permanently delete this trek?">{{ token() }}<input type="hidden" name="confirmation"><button class="danger">Delete trek</button></form>{% endif %}
+</div>{% endif %}{% endblock %}

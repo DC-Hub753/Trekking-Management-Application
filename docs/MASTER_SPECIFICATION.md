@@ -6,7 +6,7 @@ This revision supersedes the commercial roadmap. Build a polished, single-organi
 
 - Visitors explore upcoming treks by name, destination and difficulty, view details, learn how bookings work, register as customers or apply as staff and sign in through one form.
 - Customers save treks to a private wishlist, make one active reservation per trek, view upcoming reservations and history, cancel before the start and rebook when available. Confirmation is immediate. Show the INR fee at booking and offline payment status.
-- Approved staff see only assigned treks, update availability and status, view active participants and record received payments. Pending staff have no operational access.
+- Approved staff see only currently assigned treks, update availability and status, view active participants and record received payments. Pending staff have no operational access.
 - Admin manages treks, approves and assigns one staff member per trek, manages account access, sees bookings and basic totals and records offline payments or refunds. Never delete booking history.
 - Customers and staff edit contact details. All roles change passwords with current password verification. Keep legacy login credentials usable.
 
@@ -30,6 +30,16 @@ Partial cancellations, attendance, multiple guides per trek, advanced reports, e
 
 ## Final refinement
 
-Keep one optional uploaded cover per trek, validated as JPEG, PNG or WebP (5 MB), resized to WebP. Use representative local-hill and mountain fallback artwork where a destination photo has not been uploaded. Public discovery, details and wishlist use photographic cards. Operational pages use searchable tables with filters, sort controls and 20-row pagination. Staff scope includes created or assigned treks. Booked dates, destination and price changes require admin. Admin controls cancellation, approvals, access and refunds.
+Keep one optional uploaded cover per trek, validated as JPEG, PNG or WebP (5 MB), resized to WebP. Use representative local-hill and mountain fallback artwork where a destination photo has not been uploaded. Public discovery, details and wishlist use photographic cards. Operational pages use searchable tables with filters, sort controls and 20-row pagination. Current assignment controls staff operational access; creators can edit their own pending/rejected submissions. Booked dates, destination and price changes require admin. Admin controls cancellation, approvals, access and refunds.
 
 Reservations select Full or Advance and UPI, Cash or Bank transfer. Minimum proposed advance is ceil(total/5). Preference does not record payment. Verified amounts accumulate to Unpaid, Partially Paid or Paid. Admin alone records refunds. Historical amounts stay unknown. Use toast feedback (3 seconds for success/info, 5 for warnings/errors), manual dismissal and persistent inline form errors. Keep responsive navigation, the approved palette and logo. Review the final local version before any release.
+
+## Round 2 release corrections
+
+This section supersedes earlier independent staff publication and creator-based operational access. Staff submissions start Pending, are private to their creator and admin, and require admin approval before public details, discovery, wishlist or bookings. Approval is separate from Open/Closed/Completed/Cancelled status. Approved submissions are assigned to the creator. Rejection requires a reason and permits correction/resubmission. Existing published records remain Approved.
+
+Only current assignment grants operational access to a published trek, its reservations, participants, payments or associated customer records. Preserve creator identity as authorship. Admin can edit staff information, assign/unassign/reassign and review association history. Blocking removes upcoming active assignments and flags affected treks. Current and previous associations remain in a small history table. Imported current assignments begin tracking at migration time; earlier dates are unknown.
+
+New staff applications require name, email, 10-digit Indian phone, base location, experience and password. Qualifications and introduction are optional. New customer registration requires a 10-digit phone. Profile changes and admin staff edits use the same phone rule with a fixed +91 prefix. Preserve existing incomplete records and prompt completion. Approval/rejection screens show professional details and reasons. Staff Help & FAQ explains current permissions and workflows.
+
+Use locally stored, destination-specific licensed photographs with source/author/license/change records and visible attribution. Uploaded covers always win. Keep the original hero exclusive to its section. Unknown destinations use a neutral placeholder. About uses a distinct hikers photo beside the text and stacks on mobile. Booking and profile details use readable white cards. Align destructive controls under the edit form, use restrained red styling and collect reasons in confirmation dialogs. No extra galleries, staff assignments, recruitment documents or external messaging.

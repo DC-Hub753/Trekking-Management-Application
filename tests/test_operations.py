@@ -28,7 +28,7 @@ def test_payment_scope_and_snapshot(app, client):
     assert post(client, path, payment="Refunded").status_code == 403
     assert b"Test User" in client.get(f"/staff/participants/{tid}").data
     login(client)
-    assert post(client, path, payment="Refunded").status_code == 302
+    assert post(client, path, payment="Refunded",reason="Offline refund completed").status_code == 302
     with app.app_context():
         assert Booking.query.one().payment == "Refunded"
 
@@ -53,7 +53,7 @@ def test_trek_validation_and_assignment(app, client):
 
 
 def test_pending_and_duplicate_registration(client):
-    data = dict(name="Applicant", email="test@example.test", password="strong-passphrase", phone="")
+    data = dict(name="Applicant", email="test@example.test", password="strong-passphrase", phone="9876543210",base_location="Pune",experience="Three years of hill walking")
     post(client, "/register-staff", **data)
     assert b"already registered" in post(client, "/register-user", **{**data, "email":"TEST@example.test"}).data
     assert login(client, data["email"], data["password"]).location.endswith("/login")
@@ -71,7 +71,7 @@ def test_account_throttle(client):
 def test_account_lists_and_access_restore(client):
     register_user(client)
     post(client, "/logout")
-    post(client, "/register-staff", name="Guide", email="guide@example.test", phone="", password="staff-passphrase")
+    post(client, "/register-staff", name="Guide", email="guide@example.test", phone="9876543210",base_location="Pune",experience="Three years", password="staff-passphrase")
     login(client)
     assert b"Approve" in client.get("/admin/account/staff/1").data
     assert b"Test User" in client.get("/admin/account/user/1").data
@@ -84,7 +84,7 @@ def test_account_lists_and_access_restore(client):
 def test_password_boundary(client):
     for role in ("staff", "user"):
         path = "/register-" + role
-        data = dict(name="Tester", email=role+"@example.test", phone="")
+        data = dict(name="Tester", email=role+"@example.test", phone="9876543210",base_location="Pune",experience="Three years of hill walking")
         assert b'minlength="8"' in client.get(path).data
         for weak in ("Trail77", "aaaaaaaa", "password"):
             assert post(client, path, password=weak, **data).status_code == 200

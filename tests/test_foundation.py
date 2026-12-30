@@ -89,7 +89,7 @@ def test_booking_cancellation_preserves_existing_flow(app, client):
 def test_staff_registration_approval_and_assignment(app, client):
     trek_id = add_trek(app)
     assert post(client, '/register-staff', '/register-staff', name='Test Staff', email='staff@example.test',
-                phone='0000000000', password='test-staff-password').status_code == 302
+                phone='0000000000', base_location='Pune', experience='Three years', password='test-staff-password').status_code == 302
     assert login(client).status_code == 302
     with app.app_context():
         staff_id = Staff.query.one().id

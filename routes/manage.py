@@ -12,14 +12,14 @@ def bookings_query():
     operator()
     query = Booking.query.join(Trek).join(User)
     if isinstance(current_user._get_current_object(), Staff):
-        query = query.filter(db.or_(Trek.staff_id == current_user.id,Trek.creator_id == current_user.id))
+        query = query.filter(Trek.staff_id == current_user.id)
     return query
 
 @login_required
 def booking_table(trek_id=None):
     query = bookings_query()
     if trek_id:
-        if isinstance(current_user._get_current_object(), Staff) and db.get_or_404(Trek,trek_id).staff_id != current_user.id and db.get_or_404(Trek,trek_id).creator_id != current_user.id:
+        if isinstance(current_user._get_current_object(), Staff) and db.get_or_404(Trek,trek_id).staff_id != current_user.id:
             abort(403)
         query=query.filter(Booking.trek_id==trek_id)
     q=request.args.get("search","").strip()[:100]
@@ -32,21 +32,24 @@ def booking_table(trek_id=None):
     ordering={"newest":Booking.id.desc(),"oldest":Booking.id,"trek":Trek.name}
     query=query.order_by(ordering.get(request.args.get("sort"),db.case((Trek.start_date>=db.func.date("now"),0),else_=1)),Trek.start_date,Booking.id)
     return render_template("manage/bookings.html",page=query.paginate(per_page=20,error_out=False),
-                           treks=Trek.query.filter(db.or_(Trek.staff_id==current_user.id,Trek.creator_id==current_user.id)).all() if isinstance(current_user._get_current_object(),Staff) else Trek.query.all())
+                           treks=Trek.query.filter(Trek.staff_id==current_user.id).all() if isinstance(current_user._get_current_object(),Staff) else Trek.query.all())
 
 @login_required
 def booking_detail(id):
-    b=bookings_query().filter(Booking.id==id).first_or_404()
+    if isinstance(current_user._get_current_object(),User):
+        b=Booking.query.filter_by(id=id,user_id=current_user.id).first_or_404()
+    else:
+        b=bookings_query().filter(Booking.id==id).first_or_404()
     return render_template("manage/booking.html",b=b)
 
 @login_required
 def trek_table():
     operator()
     query=Trek.query
-    if isinstance(current_user._get_current_object(),Staff): query=query.filter_by(staff_id=current_user.id)
+    if isinstance(current_user._get_current_object(),Staff): query=query.filter(db.or_(Trek.staff_id==current_user.id,db.and_(Trek.creator_id==current_user.id,Trek.approval!='Approved')))
     q=request.args.get("search","").strip()[:100]
     if q: query=query.filter(Trek.name.icontains(q,autoescape=True)|Trek.location.icontains(q,autoescape=True))
-    for key,column in [("status",Trek.status),("difficulty",Trek.difficulty)]:
+    for key,column in [("status",Trek.status),("difficulty",Trek.difficulty),("approval",Trek.approval)]:
         if request.args.get(key): query=query.filter(column==request.args[key])
     sort={"newest":Trek.id.desc(),"name":Trek.name,"price":Trek.price}
     page=query.order_by(sort.get(request.args.get("sort"),Trek.start_date),Trek.id).paginate(per_page=20,error_out=False)
@@ -64,6 +67,8 @@ def refund(id):
     # Refund uses the same verified amount semantics and keeps unknown history unknown.
     b=db.get_or_404(Booking,id)
     if b.payment not in ("Paid","Partially Paid"): abort(400)
+    from routes.review import reason
+    b.refund_reason=reason()
     b.refunded=b.amount_paid
     b.payment="Refunded"
     db.session.commit()
@@ -91,17 +96,30 @@ def accounts(staff=False):
     totals=dict(db.session.query(Trek.staff_id,db.func.count()).group_by(Trek.staff_id).all()) if staff else dict(db.session.query(Booking.user_id,db.func.count()).group_by(Booking.user_id).all())
     return render_template("manage/accounts.html",page=page,staff=staff,totals=totals)
 
-@admin_required
+@login_required
 def account_detail(kind,id):
     if kind not in ("staff","user"): abort(404)
     a=db.get_or_404(Staff if kind=="staff" else User,id)
-    return render_template("manage/account.html",a=a,staff=kind=="staff",
-        total=Trek.query.filter_by(staff_id=id).count() if kind=="staff" else Booking.query.filter_by(user_id=id).count())
+    from routes.user import today
+    from models import AssignmentHistory
+    admin=isinstance(current_user._get_current_object(),Admin)
+    if not admin:
+        if kind!="user":abort(403)
+        bookings=bookings_query().filter(Booking.user_id==id).all()
+        if not bookings:abort(403)
+    else:
+        bookings=Booking.query.filter_by(user_id=id).order_by(Booking.id.desc()).all() if kind=="user" else []
+    treks=Trek.query.filter_by(staff_id=id).order_by(Trek.start_date).all() if kind=="staff" else []
+    history=AssignmentHistory.query.filter_by(staff_id=id).order_by(AssignmentHistory.id.desc()).all() if kind=="staff" else []
+    return render_template("manage/account.html",a=a,staff=kind=="staff",admin=admin,
+                           bookings=bookings,treks=treks,history=history, completed_count=len({t.id for t in treks+[h.trek for h in history] if t.status=="Completed"}), created=Trek.query.filter_by(creator_id=id).all() if kind=="staff" else [])
 
 @admin_required
 def reject_staff(id):
     a=db.get_or_404(Staff,id)
     if a.approved: abort(400)
+    from routes.review import reason
+    a.rejection_reason=reason()
     a.rejected=True
     db.session.commit()
     flash("Application rejected.","info")
@@ -110,8 +128,9 @@ def reject_staff(id):
 @admin_required
 def cancel_reservation(id):
     b=db.get_or_404(Booking,id)
-    if not request.form.get("reason","").strip(): abort(400)
-    changed=Booking.query.filter_by(id=id,status="Booked").update({"status":"Cancelled"},synchronize_session=False)
+    from routes.review import reason
+    text=reason()
+    changed=Booking.query.filter_by(id=id,status="Booked").update({"status":"Cancelled","cancellation_reason":text},synchronize_session=False)
     if changed:
         Trek.query.filter_by(id=b.trek_id).update({Trek.slots:Trek.slots+b.participant_count})
         db.session.commit()
@@ -120,9 +139,12 @@ def cancel_reservation(id):
 @admin_required
 def cancel_trek(id):
     t=db.get_or_404(Trek,id)
-    if not request.form.get("reason","").strip(): abort(400)
+    from routes.review import reason
+    text=reason()
+    if t.approval!="Approved" or t.status in ("Completed","Cancelled"):abort(400)
     for b in Booking.query.filter_by(trek_id=id,status="Booked").all():
         b.status="Cancelled"
+        b.cancellation_reason=text
         t.slots=(t.slots or 0)+b.participant_count
     t.status="Cancelled"
     db.session.commit()

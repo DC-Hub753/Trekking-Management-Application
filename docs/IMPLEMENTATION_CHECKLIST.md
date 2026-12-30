@@ -25,5 +25,20 @@
 - [x] Replace operational booking/trek/account cards with tables and detail actions.
 - [x] Implement advance preference, verified partial payment and admin refund controls.
 - [x] Fix search macro display, add clear controls, toasts and active navigation.
-- [ ] Replace representative fallback artwork with destination-specific photographs where desired.
+- [x] Replace representative fallback artwork with distinct licensed photographs for all nine requested destinations.
 - [ ] Obtain final visual acceptance and cross-browser/device review before release.
+
+### Round 2 corrections
+
+- [x] Checkpoint tag and verified Git bundle before edits.
+- [x] Obtain distinct licensed photographs for all nine requested destinations, optimize locally, preserve uploads and provide credits.
+- [x] Separate the hero from About, trek and wishlist imagery.
+- [x] Align destructive controls and move reasons into shared dialogs.
+- [x] Improve booking details without duplicate totals or nested cards.
+- [x] Staff professional details, admin editing and assignment history.
+- [x] Revoke operational access after unassignment, including creator direct URLs.
+- [x] Customer history and staff-scoped customer details.
+- [x] Staff application review/rejection reasons and strict 10-digit phone validation.
+- [x] Private staff submissions, approval/rejection/resubmission and published-data preservation.
+- [x] Staff Help & FAQ and responsive layout checks.
+- [ ] Complete physical-device and Safari/Firefox review where available; final release approval remains required.

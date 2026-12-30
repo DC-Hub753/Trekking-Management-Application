@@ -27,7 +27,7 @@ def test_adopt_existing_records():
         upgrade()
         upgrade()
         assert db.session.execute(text("SELECT * FROM admins")).all() == [(3, "original", "preserved")]
-        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0004"
+        assert db.session.scalar(text("SELECT version_num FROM alembic_version")) == "0005"
 
 
 def test_partial_database_refused():
@@ -52,3 +52,17 @@ def test_individual_reservation_upgrade():
         booking = db.session.get(Booking, 5)
         assert booking.total == 399 and booking.payment == "Paid"
         assert [(p.name,p.age) for p in booking.participants] == [("Asha", None)]
+
+
+def test_published_trek_and_assignment_import_preserved():
+    from models import Staff,Trek,AssignmentHistory
+    with migration_target().app_context():
+        upgrade(revision="0004")
+        with db.engine.begin() as conn:
+            conn.execute(text("INSERT INTO staff (id,name,email,password,approved) VALUES (1,'Original','old@example.test','hash',1)"))
+            conn.execute(text("INSERT INTO treks (id,name,location,staff_id,status,slots,creator_id) VALUES (4,'Published','Pune',1,'Open',6,1)"))
+        upgrade()
+        t=db.session.get(Trek,4)
+        assert t.approval=="Approved" and t.staff_id==1 and t.creator_id==1 and t.slots==6
+        assert AssignmentHistory.query.one().staff_id==1
+        assert db.session.get(Staff,1).base_location is None

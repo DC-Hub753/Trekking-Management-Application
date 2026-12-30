@@ -4,5 +4,5 @@
 <div class="tiles">{% for label,n,path in [('Treks',total_treks,'treks'),('Customers',total_users,'users'),('Staff',total_staff,'staff'),('Total bookings',total_bookings,'bookings'),('Active bookings',active,'bookings'),('Paid offline',paid,'bookings')] %}
 <a href="/admin/{{ path }}" class="panel">{{ label }}<b class="stat">{{ n }}</b></a>{% endfor %}</div>
 <a href="/admin/staff">{{ pending }} staff applications awaiting approval →</a>
-<h2>Upcoming treks</h2>{% for t in upcoming %}<p><a href="/admin/edit-trek/{{ t.id }}">{{ t.name }}</a> · {{ t.start_date|datefmt }} · {{ t.slots }} places</p>{% endfor %}
+<h2>Pending trek approvals</h2>{% for t in submissions %}<p><a href="/admin/edit-trek/{{ t.id }}">{{ t.name }}</a> · Review submission</p>{% else %}<p>No pending submissions.</p>{% endfor %}<h2>Upcoming treks</h2>{% for t in upcoming %}<p><a href="/admin/edit-trek/{{ t.id }}">{{ t.name }}</a> · {{ t.start_date|datefmt }} · {{ t.slots }} places</p>{% endfor %}
 <h2>Booking overview</h2><label>Active reservations <meter min="0" max="{{ total_bookings or 1 }}" value="{{ active }}">{{ active }}</meter> {{ active }}/{{ total_bookings }}</label><label>Paid reservations <meter min="0" max="{{ total_bookings or 1 }}" value="{{ paid }}">{{ paid }}</meter> {{ paid }}/{{ total_bookings }}</label>{% endblock %}

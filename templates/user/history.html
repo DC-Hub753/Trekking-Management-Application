@@ -1,11 +1,5 @@
-{% extends "base.html" %}
-{% block content %}
-<h1>My bookings</h1>
-{% for b in bookings %}<article class="panel"><small>#{{ b.id }} · {{ b.status }}</small>
-<h3>{{ b.trek.name if b.trek else 'Archived trek' }}</h3>
-{% include 'roster.html' %}{% include 'payment_summary.html' %}
-<p>{{ b.trek.start_date }} · Total {{ cost(b.total) }} · Offline payment · {{ b.payment or 'Unrecorded' }}</p>
-{% if b.status=='Booked' and b.trek and b.trek.start_date and b.trek.start_date > today and b.trek.status!='Completed' %}
-{{ action('/user/cancel/'~b.id,'Cancel booking','Cancel the entire reservation for '~b.trek.name~'?') }}{% endif %}
-</article>{% else %}<p>No bookings yet. <a href="/treks">Explore treks</a></p>{% endfor %}
-{% endblock %}
+{% extends "base.html" %}{% block content %}<h1>My bookings</h1>
+{% for b in bookings %}<article class="panel reading"><a href="/bookings/{{ b.id }}">View booking details →</a>{% include 'booking_record.html' %}
+{% if b.status=='Booked' and b.trek and b.trek.start_date and b.trek.start_date>today and b.trek.status!='Completed' %}
+<form method="post" action="/user/cancel/{{ b.id }}" data-reason data-confirm="Cancel the entire reservation?">{{ token() }}<input name="reason" type="hidden"><button class="danger">Cancel booking</button></form>{% endif %}
+</article>{% else %}<p>No bookings yet. <a href="/treks">Explore treks</a></p>{% endfor %}{% endblock %}

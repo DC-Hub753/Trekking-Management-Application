@@ -16,6 +16,10 @@ document.addEventListener('submit', event => {
   field.value = '';
   field.required = form.hasAttribute('data-delete');
   field.parentElement.hidden = !field.required;
+  const reason = dialog.querySelector('.dialog-reason');
+  reason.hidden = !form.hasAttribute('data-reason');
+  reason.querySelector('textarea').value = '';
+  reason.querySelector('textarea').required = !reason.hidden;
   dialog.returnValue = '';
   dialog.showModal();
 });
@@ -23,6 +27,10 @@ dialog.querySelector('[type=button]').onclick = () => dialog.close();
 dialog.onclose = () => {
   if (dialog.returnValue === 'yes') {
     if (field.required) pending.elements.confirmation.value = field.value;
+    if (pending.hasAttribute('data-reason')) {
+      pending.elements.reason.value = dialog.querySelector('.dialog-reason textarea').value.trim();
+      if (!pending.elements.reason.value) { pending = null; return; }
+    }
     pending.requestSubmit();
   }
   pending = null;
@@ -92,3 +100,8 @@ for (const toast of document.querySelectorAll('.toast-message')) {
 for(const a of document.querySelectorAll('nav a')){
  if(a.pathname===location.pathname){a.classList.add('active');a.setAttribute('aria-current','page');}
 }
+
+const reasonInput = dialog.querySelector('.dialog-reason textarea');
+reasonInput.addEventListener('input', () => reasonInput.setCustomValidity(
+ reasonInput.required && !reasonInput.value.trim() ? 'Enter a reason.' : ''));
+dialog.addEventListener('close', () => reasonInput.setCustomValidity(''));

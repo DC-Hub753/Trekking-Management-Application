@@ -43,6 +43,11 @@ class Staff(UserMixin, db.Model):
     password = db.Column(db.String(255), nullable=False)
     phone = db.Column(db.String(20))
 
+    base_location = db.Column(db.String(100))
+    experience = db.Column(db.String(300))
+    qualifications = db.Column(db.String(500))
+    introduction = db.Column(db.Text)
+    rejection_reason = db.Column(db.String(500))
     rejected = db.Column(db.Boolean, default=False)
     approved = db.Column(db.Boolean, default=False)
     blacklisted = db.Column(db.Boolean, default=False)
@@ -64,6 +69,9 @@ class Trek(db.Model):
 
     difficulty = db.Column(db.String(20))
 
+    approval = db.Column(db.String(12), nullable=False, default="Approved")
+    review_reason = db.Column(db.String(500))
+    needs_assignment = db.Column(db.Boolean, nullable=False, default=False)
     cover = db.Column(db.String(160))
     creator_id = db.Column(db.Integer)
     organizer = db.relationship("Staff", foreign_keys="Trek.staff_id")
@@ -94,6 +102,8 @@ class Booking(db.Model):
 
     trek_id = db.Column(db.Integer, db.ForeignKey("treks.id"))
 
+    cancellation_reason = db.Column(db.String(500))
+    refund_reason = db.Column(db.String(500))
     preference = db.Column(db.String(12))
     method = db.Column(db.String(20))
     amount_paid = db.Column(db.Integer)
@@ -142,3 +152,13 @@ class Participant(db.Model):
 class Wishlist(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
     trek_id = db.Column(db.Integer, db.ForeignKey("treks.id"), primary_key=True)
+
+
+class AssignmentHistory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    trek_id = db.Column(db.Integer, db.ForeignKey("treks.id"), nullable=False)
+    staff_id = db.Column(db.Integer, db.ForeignKey("staff.id"), nullable=False)
+    started = db.Column(db.DateTime, nullable=False)
+    ended = db.Column(db.DateTime)
+    trek = db.relationship(Trek)
+    staff = db.relationship(Staff)

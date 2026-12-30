@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <form class="stack panel" method="post" data-confirm="Save your profile changes?">{{ token() }}<h1>My profile</h1>
-{% set editing=true %}{% include 'fields.html' %}
+{% if not current_user.phone or current_user.phone|length!=10 or not current_user.phone.isascii() or not current_user.phone.isdigit() %}<p role='status'>Please complete your phone number with exactly 10 digits.</p>{% endif %}{% if role=='staff' %}{% set person=current_user %}{% include 'professional_fields.html' %}{% endif %}{% set editing=true %}{% include 'fields.html' %}
 <label>Current password for email changes<input name="current_password" type="password"></label>
 <button>Save profile</button><a href="/password">Change password</a></form>
 {% endblock %}

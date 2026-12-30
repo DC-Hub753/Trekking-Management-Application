@@ -26,4 +26,12 @@ def save_cover():
         raise ValueError("Use a valid JPEG, PNG or WebP") from error
 
 def cover_file(name):
+    from flask import abort
+    from flask_login import current_user
+    from models import Trek, Staff, Admin
+    trek=Trek.query.filter_by(cover=name).first()
+    if trek and trek.approval!="Approved":
+        actor=current_user._get_current_object()
+        if not isinstance(actor,Admin) and not (isinstance(actor,Staff) and trek.creator_id==actor.id):
+            abort(404)
     return send_from_directory(Path(current_app.instance_path)/"covers",name)

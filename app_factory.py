@@ -68,8 +68,9 @@ def create_app(test_config=None, *, initialize=True):
 
     @app.context_processor
     def navigation():
+        from routes.photos import photo
         role = current_user.get_id().split('-')[0] if current_user.is_authenticated else None
-        return dict(role=role, today=today(), common_passwords=COMMON_PASSWORDS)
+        return dict(role=role, today=today(), common_passwords=COMMON_PASSWORDS, destination_photo=photo)
 
     @app.after_request
     def headers(response):
@@ -131,6 +132,8 @@ def create_app(test_config=None, *, initialize=True):
     app.add_url_rule('/covers/<name>','cover_file',cover_file)
     from routes.manage import register
     register(app)
+    from routes.review import register as register_review
+    register_review(app)
     return app
 
 
@@ -142,7 +145,7 @@ def migration_app():
 def initialize_database(app):
     if not db.inspect(db.engine).get_table_names():
         upgrade()
-    elif "cover" not in {c["name"] for c in db.inspect(db.engine).get_columns("treks")}:
+    elif "approval" not in {c["name"] for c in db.inspect(db.engine).get_columns("treks")}:
         raise RuntimeError("Back up the legacy database and run flask --app app_factory:migration_app db upgrade.")
     # Do not create another administrator on an existing installation.
     username = app.config['ADMIN_USERNAME']

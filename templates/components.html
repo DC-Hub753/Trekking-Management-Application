@@ -12,7 +12,7 @@
 {% macro cards(treks) %}
 <div class="tiles">
 {% for t in treks %}
-<article class="panel"><img class="cover" loading="lazy" src="{{ '/covers/'~t.cover if t.cover else ('/static/local-trail.png' if t.duration==1 else '/static/trail.png') }}" alt="{{ t.location }} trek landscape"><small>{{ t.location }} · {{ t.difficulty }}</small>
+<article class="panel"><img class="cover" loading="lazy" src="{{ destination_photo(t).url }}" alt="{{ destination_photo(t).alt }}">{% set image=destination_photo(t) %}{% if image.credit %}<p class="photo-credit"><a href="{{ image.credit.source }}">{{ image.credit.author }}</a> · <a href="{{ image.credit.license_url }}">{{ image.credit.license }}</a> · resized</p>{% endif %}<small>{{ t.location }} · {{ t.difficulty }}</small>
 <h3><a href="/treks/{{ t.id }}">{{ t.name }}</a></h3>
 <p>{{ t.start_date|datefmt }} · {{ t.duration }} day{{ 's' if t.duration != 1 }}</p>
 <div class="bar"><b>{{ cost(t.price) }}</b><a href="/treks/{{ t.id }}">View trek →</a></div>

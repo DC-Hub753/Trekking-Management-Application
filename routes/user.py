@@ -35,11 +35,17 @@ def explore():
 
 
 def available():
-    return Trek.query.filter(Trek.status == "Open", Trek.start_date > today()).order_by(Trek.start_date)
+    return Trek.query.filter(Trek.approval == "Approved", Trek.status == "Open", Trek.start_date > today()).order_by(Trek.start_date)
 
 
 def detail(id):
     trek = db.get_or_404(Trek, id)
+    if trek.approval != "Approved":
+        from flask import abort
+        from models import Admin,Staff
+        actor=current_user._get_current_object()
+        if not isinstance(actor,Admin) and not (isinstance(actor,Staff) and trek.creator_id==actor.id):
+            abort(404)
     saved = isinstance(current_user._get_current_object(), User) and db.session.get(Wishlist, (current_user.id, id))
     booked = isinstance(current_user._get_current_object(), User) and Booking.query.filter_by(
         user_id=current_user.id, trek_id=id, status="Booked").first()
@@ -48,13 +54,16 @@ def detail(id):
 
 @user_required
 def wishlist():
-    treks = Trek.query.join(Wishlist).filter(Wishlist.user_id == current_user.id).all()
+    treks = Trek.query.join(Wishlist).filter(Wishlist.user_id == current_user.id,Trek.approval=='Approved').all()
     return render_template("wishlist.html", treks=treks)
 
 
 @user_required
 def save_trek(id):
-    db.get_or_404(Trek, id)
+    trek=db.get_or_404(Trek, id)
+    if trek.approval!="Approved":
+        from flask import abort
+        abort(404)
     key = (current_user.id, id)
     if request.form.get("remove"):
         Wishlist.query.filter_by(user_id=key[0], trek_id=id).delete()
@@ -89,7 +98,7 @@ def book_trek(id):
     # The duplicate check and seat allocation share the same SQLite write.
     uid = current_user.id
     duplicate = Booking.query.filter_by(user_id=uid, trek_id=id, status="Booked").exists()
-    changed = Trek.query.filter(Trek.id == id, Trek.status == "Open", Trek.slots >= count,
+    changed = Trek.query.filter(Trek.id == id, Trek.approval == 'Approved', Trek.status == "Open", Trek.slots >= count,
                                 Trek.start_date > today(), ~duplicate).update(
         {Trek.slots: Trek.slots - count}, synchronize_session=False)
     if not changed:
@@ -110,10 +119,13 @@ def book_trek(id):
 
 @user_required
 def cancel_booking(id):
+    if len(request.form.get("reason","").strip())>500:
+        from flask import abort
+        abort(400)
     future = db.select(Trek.id).where(Trek.start_date > today(), Trek.status != "Completed")
     changed = Booking.query.filter(Booking.id == id, Booking.user_id == current_user.id,
                                    Booking.status == "Booked", Booking.trek_id.in_(future)).update(
-        {Booking.status: "Cancelled"}, synchronize_session=False)
+        {Booking.status: "Cancelled", Booking.cancellation_reason: request.form.get("reason","").strip()[:500] or None}, synchronize_session=False)
     if changed:
         booking = db.session.get(Booking, id)
         Trek.query.filter_by(id=booking.trek_id).update({Trek.slots: Trek.slots + booking.participant_count})

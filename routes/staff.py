@@ -13,7 +13,7 @@ from routes.auth import profile
 @staff_required
 def staff_dashboard():
 
-    treks = Trek.query.filter(db.or_(Trek.staff_id==current_user.id,Trek.creator_id==current_user.id)).all()
+    treks = Trek.query.filter(Trek.staff_id==current_user.id).all()
 
     trek_data = []
 
@@ -32,7 +32,7 @@ def staff_dashboard():
     return render_template(
         "staff/dashboard.html",
         trek_data=trek_data,
-        bookings=Booking.query.join(Trek).filter(db.or_(Trek.staff_id==current_user.id,Trek.creator_id==current_user.id)).all()
+        bookings=Booking.query.join(Trek).filter(Trek.staff_id==current_user.id).all()
     )
 
 
@@ -43,7 +43,7 @@ def staff_dashboard():
 @staff_required
 def staff_treks():
 
-    treks = Trek.query.filter(db.or_(Trek.staff_id==current_user.id,Trek.creator_id==current_user.id)).all()
+    treks = Trek.query.filter(Trek.staff_id==current_user.id).all()
 
     return render_template(
         "staff/assigned_treks.html",
@@ -62,7 +62,7 @@ def update_trek(id):
 
     # Only assigned staff can update
 
-    if trek.staff_id != current_user.id and trek.creator_id != current_user.id:
+    if trek.staff_id != current_user.id and not (trek.approval!='Approved' and trek.creator_id==current_user.id):
 
         flash(
             "You are not assigned to this trek.",
@@ -87,7 +87,7 @@ def participants(id):
 
     # Only assigned staff can view participants
 
-    if trek.staff_id != current_user.id and trek.creator_id != current_user.id:
+    if trek.staff_id != current_user.id:
 
         flash(
             "You are not assigned to this trek.",

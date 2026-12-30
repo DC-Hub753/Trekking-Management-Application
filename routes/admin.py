@@ -35,6 +35,7 @@ def admin_dashboard():
         paid=Booking.query.filter_by(payment='Paid').count(),
         active=Booking.query.filter_by(status='Booked').count(),
         pending=Staff.query.filter_by(approved=False, blacklisted=False).count(),
+        submissions=Trek.query.filter_by(approval="Pending").order_by(Trek.id).limit(5).all(),
         upcoming=Trek.query.filter(Trek.start_date>=date.today()).order_by(Trek.start_date).limit(5).all()
     )
 
@@ -81,8 +82,12 @@ def trek_form(trek):
                 raise ValueError
             record = trek or Trek()
             if not trek and isinstance(current_user._get_current_object(), Staff):
-                record.staff_id = current_user.id
+                record.staff_id = None
                 record.creator_id = current_user.id
+                record.approval = "Pending"
+            if isinstance(current_user._get_current_object(),Staff) and trek and trek.approval!="Approved":
+                record.approval="Pending"
+                record.review_reason=None
             record.name, record.location, record.difficulty = name, location, level
             record.start_date, record.end_date = start, end
             record.duration = (end - start).days + 1
@@ -101,7 +106,7 @@ def trek_form(trek):
         except (ValueError, KeyError):
             db.session.rollback()
             flash("Check the trek details, dates, whole rupees and available places.", "warning")
-    return render_template("admin/trek_form.html", trek=trek)
+    return render_template("admin/trek_form.html", trek=trek, has_history=bool(trek and Booking.query.filter_by(trek_id=trek.id).first()))
 
 
 # -----------------------------
@@ -242,6 +247,7 @@ def approve_staff(id):
 
     staff.approved = True
     staff.rejected = False
+    staff.rejection_reason = None
 
     db.session.commit()
 
@@ -266,7 +272,9 @@ def blacklist_staff(id):
 
     staff.blacklisted = request.form.get("restore") != "1"
     if staff.blacklisted:
-        Trek.query.filter(Trek.staff_id == id, Trek.status != "Completed").update({"staff_id": None})
+        from routes.review import assign
+        for trek in Trek.query.filter(Trek.staff_id==id,Trek.start_date>=date.today(),Trek.status.notin_(["Completed","Cancelled"])):
+            assign(trek,None)
 
     db.session.commit()
 
@@ -291,14 +299,15 @@ def assign_staff(id):
 
     if not staff.approved or staff.blacklisted:
         abort(403)
-    treks = Trek.query.filter(Trek.status != "Completed").all()
+    treks = Trek.query.filter(Trek.status != "Completed",Trek.approval=="Approved").all()
 
     if request.method == "POST":
         trek = next((t for t in treks if str(t.id) == request.form.get("trek_id")), None)
         if not trek:
             abort(400)
 
-        trek.staff_id = staff.id
+        from routes.review import assign
+        assign(trek,staff.id)
 
         db.session.commit()
 
@@ -405,12 +414,14 @@ def payment(id):
     booking = db.get_or_404(Booking, id)
     admin = isinstance(current_user._get_current_object(), Admin)
     if not admin and not (isinstance(current_user._get_current_object(), Staff)
-                          and booking.trek and (booking.trek.staff_id == current_user.id or booking.trek.creator_id == current_user.id)):
+                          and booking.trek and booking.trek.staff_id == current_user.id):
         abort(403)
     target = request.form.get("payment")
     if target == "Refunded":
         if not admin:
             abort(403)
+        from routes.review import reason
+        booking.refund_reason=reason()
         if booking.payment != "Paid" and booking.payment != "Partially Paid":
             abort(400)
         booking.refunded = booking.amount_paid

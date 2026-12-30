@@ -21,7 +21,7 @@ def test_partial_payment(app,client):
     assert post(client,"/bookings/1/payment",amount="201").status_code==400
     post(client,"/bookings/1/payment",amount="200")
     with app.app_context(): assert Booking.query.one().payment=="Paid"
-    post(client,"/bookings/1/refund")
+    post(client,"/bookings/1/refund",reason="Refund verified offline")
     with app.app_context(): assert Booking.query.one().refunded==251
 
 def test_management_filters(app,client):
@@ -54,10 +54,11 @@ def test_staff_create_and_upload(app,client,tmp_path):
     assert result.status_code==302
     with app.app_context():
         t=Trek.query.one()
-        assert t.staff_id==1 and t.creator_id==1
+        assert t.staff_id is None and t.creator_id==1 and t.approval=="Pending"
         with Image.open(tmp_path/"covers"/t.cover) as photo: assert photo.width==1600
         cover=t.cover
     assert client.get("/covers/"+cover).status_code==200
+    assert app.test_client().get("/covers/"+cover).status_code==404
     with app.app_context():
         db.session.add(User(name="Customer",email="x@example.test",password="unused"))
         db.session.commit()

@@ -1,6 +1,28 @@
 {% extends 'base.html' %}{% block content %}
-<h1>{{ a.name }}</h1><p>#{{ a.id }} · {{ a.email }} · {{ a.phone or '' }}</p><p>{{ total }} {{ 'assigned treks' if staff else 'bookings' }}</p>
-{% if staff and not a.approved %}{{ action('/admin/approve-staff/'~a.id,'Approve','Approve this staff account?') }}{{ action('/admin/reject-staff/'~a.id,'Reject','Reject this application?') }}{% endif %}
-{% if staff and a.approved %}<a href="/admin/assign-staff/{{ a.id }}">Assign trek</a>{% endif %}
+<article class="panel reading"><div class="bar"><h1>{{ a.name }}</h1><span class="badge">{{ 'Blocked' if (a.blacklisted if staff else a.is_blacklisted) else 'Rejected' if staff and a.rejected else 'Pending approval' if staff and not a.approved else 'Active' }}</span></div>
+<dl class="record"><dt>{{ 'Staff' if staff else 'Customer' }} ID</dt><dd>#{{ a.id }}</dd><dt>Email</dt><dd>{{ a.email }}</dd><dt>Phone</dt><dd>{{ '+91 ' ~ a.phone if a.phone else 'Not supplied' }}</dd>
+{% if staff %}{% for key,label in [('base_location','Base location'),('experience','Trekking experience'),('qualifications','Qualifications'),('introduction','Introduction')] %}<dt>{{ label }}</dt><dd>{{ a[key] or 'Not supplied' }}</dd>{% endfor %}{% endif %}</dl>
+{% if staff %}
+<p>{{ treks|length }} assigned · {{ treks|selectattr('start_date')|selectattr('start_date','ge',today)|list|length }} upcoming · {{ completed_count }} completed</p>
+{% if a.rejection_reason %}<p class="inline-error">Rejection reason · {{ a.rejection_reason }}</p>{% endif %}
+<div class="bar">
+{% if not a.approved and not a.blacklisted %}
+{{ action('/admin/approve-staff/'~a.id,'Approve','Approve this staff account?') }}
+{% if not a.rejected %}<form method="post" action="/admin/reject-staff/{{ a.id }}" data-reason data-confirm="Reject this application?">{{ token() }}<input type="hidden" name="reason"><button class="danger">Reject</button></form>{% endif %}{% endif %}
+<a href="/admin/staff/{{ a.id }}/edit">Edit information</a>
+{% if a.approved and not a.blacklisted %}<a href="/admin/assign-staff/{{ a.id }}">Assign or reassign trek</a>{% endif %}</div>
+<h2>Current assignments</h2>
+{% for t in treks %}<div class="bar assignment-row"><a href="/admin/edit-trek/{{ t.id }}">{{ t.name }}</a>{{ t.start_date|datefmt }} · {{ t.status }}{{ action('/admin/treks/'~t.id~'/unassign','Unassign','Revoke current assignment?') }}</div>{% else %}<p>No current assignments.</p>{% endfor %}
+<h2>Created treks</h2><ul>{% for t in created %}<li><a href='/admin/edit-trek/{{ t.id }}'>{{ t.name }}</a> · {{ t.approval }} · {{ 'Currently assigned' if t.staff_id==a.id else 'Authorship retained; no operational assignment' }}</li>{% else %}<li>No creator records.</li>{% endfor %}</ul><h2>Association history</h2><p>Tracking dates begin when recorded in TrekNow. Earlier assignment dates may be unavailable.</p><ul>{% for h in history %}<li><a href="/admin/edit-trek/{{ h.trek_id }}">{{ h.trek.name }}</a> · {{ h.started|datefmt }} – {{ h.ended|datefmt if h.ended else 'Current' }}{% if h.trek.creator_id==a.id %} · Creator{% endif %}</li>{% else %}<li>No assignment history recorded.</li>{% endfor %}</ul>
+{% else %}
+{% if admin %}
+{% set ns=namespace(upcoming=0) %}{% for b in bookings if b.status=='Booked' and b.trek.start_date and b.trek.start_date>=today %}{% set ns.upcoming=ns.upcoming+1 %}{% endfor %}
+<p>{{ bookings|length }} total · {{ ns.upcoming }} upcoming · {{ bookings|selectattr('status','equalto','Completed')|list|length }} completed · {{ bookings|selectattr('status','equalto','Cancelled')|list|length }} cancelled</p>
+{% else %}<p>Reservations for your currently assigned treks only.</p>{% endif %}
+<div class="table-wrap"><table><tr><th scope="col">Booking</th><th scope="col">Trek</th><th scope="col">Participants</th><th scope="col">Status</th><th scope="col">Payment</th></tr>
+{% for b in bookings %}<tr><td><a href="/bookings/{{ b.id }}">#{{ b.id }}</a></td><td>{{ b.trek.name }}</td><td>{{ b.participant_count }}</td><td>{{ b.status }}</td><td>{{ b.payment or 'Unrecorded' }}</td></tr>{% else %}<tr><td colspan="5">No bookings.</td></tr>{% endfor %}</table></div>
+{% endif %}
+{% if admin %}
 {% set blocked=a.blacklisted if staff else a.is_blacklisted %}
-<form method="post" action="/admin/blacklist-{{ 'staff' if staff else 'user' }}/{{ a.id }}" data-confirm="Change access for this account?">{{ token() }}{% if blocked %}<input name="restore" type="hidden" value="1">{% endif %}<button>{{ 'Restore access' if blocked else 'Block access' }}</button></form>{% endblock %}
+<form method="post" action="/admin/blacklist-{{ 'staff' if staff else 'user' }}/{{ a.id }}" data-confirm="Change access for this account?" class="management-actions">{{ token() }}{% if blocked %}<input name="restore" type="hidden" value="1">{% endif %}<button class="{{ 'soft' if blocked else 'danger' }}">{{ 'Restore access' if blocked else 'Block access' }}</button></form>
+{% endif %}</article>{% endblock %}
