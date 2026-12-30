@@ -12,7 +12,9 @@ document.addEventListener('submit', event => {
   if (!form.dataset.confirm || pending === form) return;
   event.preventDefault();
   pending = form;
-  dialog.querySelector('h2').textContent = form.dataset.confirm;
+  dialog.querySelector('h2').textContent = form.hasAttribute('data-assignment')
+    ? 'Assign ' + form.elements.staff_id.selectedOptions[0].textContent.trim() +
+      ' to ' + form.dataset.assignment + '?' : form.dataset.confirm;
   field.value = '';
   field.required = form.hasAttribute('data-delete');
   field.parentElement.hidden = !field.required;

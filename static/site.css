@@ -120,3 +120,7 @@ dialog textarea{max-height:30vh}
 .skip-link{position:fixed;left:1rem;top:-100px;background:white;padding:.7rem;z-index:300}
 .skip-link:focus{top:1rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+.table-assignment{min-width:170px;margin-top:.4rem}
+.table-assignment select{font-size:.83rem;padding:.4rem;margin-bottom:.4rem}
+.table-assignment button{font-size:.8rem;padding:.4rem .6rem}

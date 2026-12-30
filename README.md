@@ -34,10 +34,12 @@ Apply revision 0004 to a verified local database copy using the migration instru
 
 ## Round 2 review
 
-Use http://127.0.0.1:5091/login for the latest private demo. Restart it with python -m instance.preview. The same local demo logins remain outside Git. Sample data includes pending and rejected submissions, professional staff profiles, group bookings and affordable local treks.
+Use http://127.0.0.1:5092/login for the latest private demo. Restart it with python -m instance.preview. The same local demo logins remain outside Git. Sample data includes pending and rejected submissions, professional staff profiles, group bookings and affordable local treks.
 
 Revision 0005 adds professional staff fields, review state, assignment history and reason fields. It preserves all published treks as Approved and retains existing assignments. Back up SQLite and instance/covers/, rehearse on a copy, then follow the existing migration commands. There is no production migration authorization.
 
 Staff-created treks require admin approval. Authorship survives unassignment but does not grant operational access. The current assignment controls booking/customer/payment access. Ten-digit phone validation applies to registration and updates, while existing incomplete records stay intact.
 
 Destination assets are in static/destinations/. sources.json records the Commons source, author, license, original file and transformations. The /photo-credits page links every source and license. Adapted images retain their stated Creative Commons license. Existing uploaded covers are preserved. Unknown destinations use neutral-cover.svg. The original trail.png hero is used only by the landing hero.
+
+Admin can now select approved, active staff directly in the trek management table for approved, unassigned treks and confirm using the shared dialog. Existing assignment permissions and history are reused.

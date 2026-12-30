@@ -4,5 +4,17 @@
 {% set filters=[('approval',[('Pending','Pending approval'),('Approved','Approved'),('Rejected','Rejected')]),('status',[('Open','Open'),('Closed','Closed'),('Completed','Completed')]),('difficulty',[('Easy','Easy'),('Moderate','Moderate'),('Hard','Hard')])] %}
 {% set sorts=[('upcoming','Scheduled date'),('newest','Newest'),('name','Name'),('price','Price')] %}{% include 'manage/filters.html' %}
 <div class="table-wrap"><table><thead><tr>{% for h in ['Trek','Location','Dates','Difficulty','Price','Capacity','Available','Staff','Status','Manage'] %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead><tbody>
-{% for t in page.items %}<tr><td>{{ t.name }}</td><td>{{ t.location }}</td><td>{{ t.start_date|datefmt }} – {{ t.end_date|datefmt }}</td><td>{{ t.difficulty }}</td><td>{{ cost(t.price) }}</td><td>{{ (t.slots or 0)+reserved.get(t.id,0) }}</td><td>{{ t.slots }}</td><td>{{ t.organizer.name if t.organizer else 'Unassigned' }}</td><td>{{ t.approval }} · {{ t.status }}{% if t.needs_assignment %} · Needs reassignment{% endif %}</td><td><a href="{{ '/staff/update/' if role=='staff' else '/admin/edit-trek/' }}{{ t.id }}">Manage</a> · <a href="/treks/{{ t.id }}">View</a></td></tr>{% else %}<tr><td colspan="10">No matching treks.</td></tr>{% endfor %}
+{% for t in page.items %}<tr><td>{{ t.name }}</td><td>{{ t.location }}</td><td>{{ t.start_date|datefmt }} – {{ t.end_date|datefmt }}</td><td>{{ t.difficulty }}</td><td>{{ cost(t.price) }}</td><td>{{ (t.slots or 0)+reserved.get(t.id,0) }}</td><td>{{ t.slots }}</td><td>{{ t.organizer.name if t.organizer else 'Unassigned' }}
+{% if role=='admin' and t.approval=='Approved' and not t.staff_id %}
+<form class="table-assignment" method="post" action="/admin/treks/{{ t.id }}/assign"
+      data-confirm="Confirm staff assignment for {{ t.name }}?" data-assignment="{{ t.name }}">
+  {{ token() }}
+  <label class="visually-hidden" for="assign-staff-{{ t.id }}">Staff for {{ t.name }}</label>
+  <select id="assign-staff-{{ t.id }}" name="staff_id" required {{ 'disabled' if not eligible_staff }}>
+    <option value="">Select staff</option>
+    {% for member in eligible_staff %}<option value="{{ member.id }}">{{ member.name }} · #{{ member.id }}</option>{% endfor %}
+  </select>
+  <button class="soft" {{ 'disabled' if not eligible_staff }}>Assign Staff</button>
+  {% if not eligible_staff %}<small>No approved, active staff available.</small>{% endif %}
+</form>{% endif %}</td><td>{{ t.approval }} · {{ t.status }}{% if t.needs_assignment %} · Needs reassignment{% endif %}</td><td><a href="{{ '/staff/update/' if role=='staff' else '/admin/edit-trek/' }}{{ t.id }}">Manage</a> · <a href="/treks/{{ t.id }}">View</a></td></tr>{% else %}<tr><td colspan="10">No matching treks.</td></tr>{% endfor %}
 </tbody></table></div>{% include 'manage/pages.html' %}{% endblock %}

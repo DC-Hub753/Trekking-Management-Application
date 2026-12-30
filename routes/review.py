@@ -99,7 +99,30 @@ def approve_trek(id):
     return redirect(url_for("edit_trek",id=id))
 
 
+@admin_required
+def assign_from_list(id):
+    trek = db.get_or_404(Trek, id)
+    staff_id = request.form.get("staff_id", type=int)
+    eligible = Staff.query.filter(
+        Staff.id == staff_id, Staff.approved.is_(True),
+        Staff.blacklisted.is_not(True), Staff.rejected.is_not(True)
+    ).exists()
+    # Acquire the write lock and recheck eligibility before changing assignment.
+    changed = Trek.query.filter(
+        Trek.id == id, Trek.approval == "Approved", Trek.staff_id.is_(None), eligible
+    ).update({Trek.needs_assignment: Trek.needs_assignment}, synchronize_session=False)
+    if not changed:
+        db.session.rollback()
+        flash("Assignment unavailable. Refresh the list and select an approved, active staff member.", "warning")
+        return redirect(url_for("view_treks"))
+    assign(trek, staff_id)
+    db.session.commit()
+    flash("Staff assigned successfully.", "success")
+    return redirect(url_for("view_treks"))
+
+
 def register(app):
+    app.add_url_rule("/admin/treks/<int:id>/assign", "assign_from_list", assign_from_list, methods=["POST"])
     app.add_url_rule("/admin/treks/<int:id>/review-approve","approve_trek",approve_trek,methods=["POST"])
     app.add_url_rule("/photo-credits","photo_credits",photo_credits)
     app.add_url_rule("/admin/treks/<int:id>/review","review_trek",review_trek,methods=["POST"])

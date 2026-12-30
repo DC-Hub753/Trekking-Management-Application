@@ -54,7 +54,10 @@ def trek_table():
     sort={"newest":Trek.id.desc(),"name":Trek.name,"price":Trek.price}
     page=query.order_by(sort.get(request.args.get("sort"),Trek.start_date),Trek.id).paginate(per_page=20,error_out=False)
     slots=dict(db.session.query(Booking.trek_id,db.func.count()).join(Booking.participants).filter(Booking.status!="Cancelled").group_by(Booking.trek_id).all())
-    return render_template("manage/treks.html",page=page,reserved=slots)
+    eligible_staff = Staff.query.filter(
+        Staff.approved.is_(True), Staff.blacklisted.is_not(True), Staff.rejected.is_not(True)
+    ).order_by(Staff.name, Staff.id).all() if isinstance(current_user._get_current_object(), Admin) else []
+    return render_template("manage/treks.html",page=page,reserved=slots,eligible_staff=eligible_staff)
 
 @staff_required
 def create_trek():
