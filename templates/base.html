@@ -31,7 +31,6 @@
 {% if role %}<form method="post" action="/logout">{{ token() }}<button class="soft">Sign out</button></form>{% endif %}
 </nav></div></header>
 <main id="content">
-{% if config.PORTFOLIO_MODE %}<aside class="portfolio-notice wrap" aria-label="Portfolio demonstration"><strong>Portfolio demonstration</strong> · Treks, reservations and payment records are for testing only. No real bookings or payments. Use fictional details. Records and uploaded images may reset after inactivity, restarts or redeployments.</aside>{% endif %}
 {% if role in ('user','staff') and (not current_user.phone or current_user.phone|length!=10 or not current_user.phone.isascii() or not current_user.phone.isdigit()) %}
 <p class="wrap profile-prompt">Please update your phone number to exactly 10 digits in <a href="/{{ role }}/profile">Profile</a>.</p>{% endif %}
 {% for category, message in get_flashed_messages(with_categories=true) %}{% if request.method=='POST' and category in ('danger','warning') %}<div class="wrap inline-error" role="alert">{{ message }}</div>{% else %}<div role="status" class="toast-message alert-{{ category }}" data-category="{{ category }}">{{ message }}<button type="button" class="dismiss" aria-label="Dismiss notification">×</button></div>{% endif %}{% endfor %}
