@@ -1,5 +1,4 @@
 :root{--pine:#154D23;--leaf:#337346;--gold:#D4882C;--paper:#FAF7F0;--edge:#dce3d9}
-.portfolio-notice{font-size:.82rem;line-height:1.5;padding:.65rem .9rem;margin-block:.75rem;border:1px solid var(--edge);border-left:3px solid var(--gold);border-radius:.4rem;background:white}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:#202820;font:1rem/1.6 Inter,Arial,sans-serif;overflow-wrap:anywhere}
 main{min-height:78vh}
