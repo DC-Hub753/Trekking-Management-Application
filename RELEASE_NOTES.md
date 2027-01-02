@@ -13,4 +13,4 @@ First portfolio release of the completed Flask trekking platform.
 
 This is a portfolio demonstration on free Render hosting. Accounts, reservations, simulated payment records and uploaded images may reset after inactivity, restart or deployment. Bundled photographs remain available. Use fictional details; no real booking or payment service is offered.
 
-See [release evidence and known limitations](docs/RELEASE.md). Live URL, final test totals and Git identifiers will be finalized after deployment verification.
+Live demo: https://treknow.onrender.com. The global demonstration banner was removed from the website; the limitations above still apply. See [release evidence and known limitations](docs/RELEASE.md).
