@@ -47,6 +47,6 @@ TrekNow intentionally excludes attendance, multiple guides per trek, partial res
 
 Live demo: https://treknow.onrender.com
 
-Repository: https://github.com/DC-Hub753/Trekking-Management-Application
+Repository: https://github.com/DC-Hub753/TrekNow
 
 The global demonstration banner was removed from the site at the owner’s request. The temporary-hosting and simulated-payment limitations described above still apply.
