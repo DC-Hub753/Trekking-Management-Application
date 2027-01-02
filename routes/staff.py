@@ -3,6 +3,7 @@ from flask_login import current_user
 
 from models import db, Staff, Trek, Booking
 from config import staff_required
+from routes.auth import profile
 
 
 # -----------------------------
@@ -12,9 +13,7 @@ from config import staff_required
 @staff_required
 def staff_dashboard():
 
-    treks = Trek.query.filter_by(
-        staff_id=current_user.id
-    ).all()
+    treks = Trek.query.filter(Trek.staff_id==current_user.id).all()
 
     trek_data = []
 
@@ -32,7 +31,8 @@ def staff_dashboard():
 
     return render_template(
         "staff/dashboard.html",
-        trek_data=trek_data
+        trek_data=trek_data,
+        bookings=Booking.query.join(Trek).filter(Trek.staff_id==current_user.id).all()
     )
 
 
@@ -43,9 +43,7 @@ def staff_dashboard():
 @staff_required
 def staff_treks():
 
-    treks = Trek.query.filter_by(
-        staff_id=current_user.id
-    ).all()
+    treks = Trek.query.filter(Trek.staff_id==current_user.id).all()
 
     return render_template(
         "staff/assigned_treks.html",
@@ -60,11 +58,11 @@ def staff_treks():
 @staff_required
 def update_trek(id):
 
-    trek = Trek.query.get_or_404(id)
+    trek = db.get_or_404(Trek, id)
 
     # Only assigned staff can update
 
-    if trek.staff_id != current_user.id:
+    if trek.staff_id != current_user.id and not (trek.approval!='Approved' and trek.creator_id==current_user.id):
 
         flash(
             "You are not assigned to this trek.",
@@ -75,30 +73,8 @@ def update_trek(id):
             url_for("staff_treks")
         )
 
-    if request.method == "POST":
-
-        trek.slots = int(
-            request.form["slots"]
-        )
-
-        trek.status = request.form["status"]
-
-        db.session.commit()
-
-        flash(
-            "Trek Updated Successfully",
-            "success"
-        )
-
-        return redirect(
-            url_for("staff_treks")
-        )
-
-    return render_template(
-        "staff/update_trek.html",
-        trek=trek
-    )
-
+    from routes.admin import trek_form
+    return trek_form(trek)
 
 # -----------------------------
 # Participants
@@ -107,7 +83,7 @@ def update_trek(id):
 @staff_required
 def participants(id):
 
-    trek = Trek.query.get_or_404(id)
+    trek = db.get_or_404(Trek, id)
 
     # Only assigned staff can view participants
 
@@ -122,15 +98,8 @@ def participants(id):
             url_for("staff_treks")
         )
 
-    bookings = Booking.query.filter_by(
-        trek_id=id
-    ).all()
-
-    return render_template(
-        "staff/participants.html",
-        bookings=bookings
-    )
-
+    from routes.manage import booking_table
+    return booking_table(id)
 
 # -----------------------------
 # Edit Staff Profile
@@ -139,38 +108,8 @@ def participants(id):
 @staff_required
 def edit_staff_profile():
 
-    staff = Staff.query.get_or_404(
-        current_user.id
-    )
+    return profile()
 
-    if request.method == "POST":
-
-        staff.name = request.form["name"]
-
-        staff.email = request.form["email"]
-
-        staff.phone = request.form["phone"]
-
-        db.session.commit()
-
-        flash(
-            "Profile Updated Successfully.",
-            "success"
-        )
-
-        return redirect(
-            url_for("staff_dashboard")
-        )
-
-    return render_template(
-        "staff/edit_profile.html",
-        staff=staff
-    )
-
-
-# -----------------------------
-# Route Registration
-# -----------------------------
 
 def register_staff_routes(app):
 

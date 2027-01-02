@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="stack panel" method="post">{{ token() }}<h1>{{ 'Apply as staff' if staff else 'Create an account' }}</h1>
+{% include 'fields.html' %}
+{% if staff %}{% set person=none %}{% include 'professional_fields.html' %}{% endif %}{% include 'new_password.html' %}
+<button>{{ 'Submit application' if staff else 'Create account' }}</button><a href="/login">Already registered? Sign in</a></form>
+{% endblock %}

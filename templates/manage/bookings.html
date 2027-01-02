@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Bookings and participants</h1>
+{% set placeholder='Search by customer, trek or booking ID' %}
+{% set filters=[('trek',treks|map(attribute='id')|zip_treks(treks)),('status',[('Booked','Booked'),('Completed','Completed'),('Cancelled','Cancelled')]),('payment',[('Unpaid','Unpaid'),('Partially Paid','Partially Paid'),('Paid','Paid'),('Refunded','Refunded')])] %}
+{% set sorts=[('upcoming','Upcoming trek date'),('newest','Newest'),('oldest','Oldest'),('trek','Trek')] %}
+{% include 'manage/filters.html' %}
+<div class="table-wrap"><table><thead><tr>{% for h in ['ID','Customer','Trek','Booked','Trek date','Participants','Total','Payment','Status','Details'] %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for b in page.items %}<tr><td>#{{ b.id }}</td><td>{{ b.user.name }}</td><td>{{ b.trek.name }}</td><td>{{ b.booking_date|datefmt }}</td><td>{{ b.trek.start_date|datefmt }}</td><td>{{ b.participant_count }}</td><td>{{ cost(b.total) }}</td><td>{{ b.payment or 'Unrecorded' }}</td><td>{{ b.status }}</td><td><a href="/bookings/{{ b.id }}">View Details</a></td></tr>{% else %}<tr><td colspan="10">No matching bookings.</td></tr>{% endfor %}
+</tbody></table></div>{% include 'manage/pages.html' %}{% endblock %}

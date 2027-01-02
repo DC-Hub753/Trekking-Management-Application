@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}<article class="panel reading"><h1>Staff Help & FAQ</h1>
+{% for question,answer in [
+('How is my account approved?','Register with your contact and professional details. Admin reviews your application before granting operational access. Complete missing details in Profile.'),
+('How do I submit a trek?','Create Trek sends a pending submission to admin. It stays private until approved. Rejected submissions show a reason and can be corrected and resubmitted.'),
+('Which treks can I manage?','Only current assignments grant operational access. Creating a trek records authorship, but unassignment revokes management and booking access. Approved submissions are assigned to the creator.'),
+('Where are participants and bookings?','Bookings and Participants shows reservations for currently assigned treks. Open View Details for the roster, customer contact, totals and payment information.'),
+('How do I record offline payments?','Verify money received outside TrekNow, then record the exact whole-rupee amount. Preferences do not mark a reservation paid. Refunds require admin.'),
+('Which actions require admin?','Admin controls account and trek approval, assignments, booked trek dates/location/prices, customer and whole-trek cancellation, blocking and refunds.') ] %}
+<details><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}</article>{% endblock %}

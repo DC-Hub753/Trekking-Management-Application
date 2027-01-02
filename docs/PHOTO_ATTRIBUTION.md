@@ -1,0 +1,14 @@
+# TrekNow photograph attribution
+
+Each adapted photograph below is resized and converted to WebP. The adapted image retains the stated license. Source descriptions were checked for the depicted destination. Custom uploads remain separate.
+
+- **vetal** — Pakshya. [Vetal tekdi.jpg](https://commons.wikimedia.org/wiki/File:Vetal_tekdi.jpg). [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Local file static/destinations/vetal.webp.
+- **nandi** — Wise Droid. [Nandi Hills Trekking Path.jpg](https://commons.wikimedia.org/wiki/File:Nandi_Hills_Trekking_Path.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Local file static/destinations/nandi.webp.
+- **nag-tibba** — Ashish Gupta from Noida, India. [A panoramic view of Himalayan peaks Himachal Pradesh India Nag Tibba summit December 2014.jpg](https://commons.wikimedia.org/wiki/File:A_panoramic_view_of_Himalayan_peaks_Himachal_Pradesh_India_Nag_Tibba_summit_December_2014.jpg). [CC BY 2.0](https://creativecommons.org/licenses/by/2.0). Local file static/destinations/nag-tibba.webp.
+- **sinhagad** — Kailash kumbhkar. [Sinhagad-Fort.jpg](https://commons.wikimedia.org/wiki/File:Sinhagad-Fort.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Local file static/destinations/sinhagad.webp.
+- **ananthagiri** — Tanukusreeharsha. [Ananthagiri Hills Trekking Area.jpg](https://commons.wikimedia.org/wiki/File:Ananthagiri_Hills_Trekking_Area.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Local file static/destinations/ananthagiri.webp.
+- **dayara** — Vaibhav78545. [Dayara Bugyal.jpg](https://commons.wikimedia.org/wiki/File:Dayara_Bugyal.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Local file static/destinations/dayara.webp.
+- **goecha** — Max Anthes. [Goecha La.jpg](https://commons.wikimedia.org/wiki/File:Goecha_La.jpg). [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Local file static/destinations/goecha.webp.
+- **hampta** — Kunalsvnit. [Hampta pass.jpg](https://commons.wikimedia.org/wiki/File:Hampta_pass.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Local file static/destinations/hampta.webp.
+- **valley** — Arun Singh Suryavanshi. [Valley of Flowers (VoF).jpg](https://commons.wikimedia.org/wiki/File:Valley_of_Flowers_(VoF).jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Local file static/destinations/valley.webp.
+- **about-people** — Billjones94. [Indian hikers with country flag on hills of Goecha La Trek, in West Sikkim district of Sikkim, photographed by Yogabrata Chakraborty, on October 18, 2021.jpg](https://commons.wikimedia.org/wiki/File:Indian_hikers_with_country_flag_on_hills_of_Goecha_La_Trek,_in_West_Sikkim_district_of_Sikkim,_photographed_by_Yogabrata_Chakraborty,_on_October_18,_2021.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Local file static/destinations/about-people.webp.

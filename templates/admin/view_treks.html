@@ -1,101 +1,10 @@
 {% extends "base.html" %}
-
-{% block title %}
-All Treks
-{% endblock %}
-
 {% block content %}
-
-<h2 class="text-center mb-4">All Treks</h2>
-
-<form method="GET" class="row g-2 mb-4">
-
-    <div class="col-md-10">
-        <input
-            type="text"
-            name="search"
-            class="form-control"
-            placeholder="Search trek ID or name or location"
-            value="{{ search }}"
-        >
-    </div>
-
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-primary w-100">
-            Search
-        </button>
-    </div>
-
-</form>
-
-<table class="table table-bordered table-striped">
-
-    <thead class="table-dark">
-
-        <tr>
-
-            <th>ID</th>
-
-            <th>Name</th>
-
-            <th>Location</th>
-
-            <th>Difficulty</th>
-
-            <th>Duration</th>
-
-            <th>Slots</th>
-
-            <th>Status</th>
-
-            <th>Actions</th>
-
-        </tr>
-
-    </thead>
-
-    <tbody>
-
-    {% for trek in treks %}
-
-    <tr>
-
-        <td>{{ trek.id }}</td>
-
-        <td>{{ trek.name }}</td>
-
-        <td>{{ trek.location }}</td>
-
-        <td>{{ trek.difficulty }}</td>
-
-        <td>{{ trek.duration }}</td>
-
-        <td>{{ trek.slots }}</td>
-
-        <td>{{ trek.status }}</td>
-
-        <td>
-
-            <a href="/admin/edit-trek/{{ trek.id }}" class="btn btn-warning btn-sm">
-
-                Edit
-
-            </a>
-
-            <a href="/admin/delete-trek/{{ trek.id }}" class="btn btn-danger btn-sm">
-
-                Delete
-
-            </a>
-
-        </td>
-
-    </tr>
-
-    {% endfor %}
-
-    </tbody>
-
-</table>
-
+<div class="bar"><h1>Manage treks</h1><a href="/admin/add-trek" class="button">+ Add trek</a></div>
+{% include 'admin/filter.html' %}
+{% for t in treks %}<article class="panel"><small>#{{ t.id }} · {{ t.status }} · {{ t.slots }} places left</small>
+<h3>{{ t.name }}</h3><p>{{ t.location }} · {{ t.start_date }} – {{ t.end_date }} · {{ cost(t.price) }}</p>
+<div class="bar"><a href="/admin/edit-trek/{{ t.id }}">Edit trek</a><a href="/admin/staff">{{ 'Staff #'~t.staff_id if t.staff_id else 'Assign staff' }}</a>
+<form method="post" action="/admin/delete-trek/{{ t.id }}" data-delete data-confirm="Permanently delete {{ t.name }}?">{{ token() }}<input type="hidden" name="confirmation"><button class="soft">Delete</button></form></div>
+</article>{% else %}<p>No treks found.</p>{% endfor %}
 {% endblock %}

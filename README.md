@@ -1,136 +1,52 @@
-# Trekking Management Application
+# TrekNow
 
-A role-based trekking management web application built with **Flask, Python, SQLAlchemy, and SQLite**. The application supports trek management, staff assignments, user registration, and booking management through separate role-based dashboards.
+A polished trekking platform portfolio built with Flask, SQLite, SQLAlchemy, Flask-Login, Jinja2, Bootstrap, custom CSS and vanilla JavaScript.
 
-**Live Website:** https://trekking-management-application-sjfe.onrender.com/
+Visitors explore licensed destination photographs and compare treks. Customers save wishlists and reserve places for themselves and guests. Assigned staff manage treks, participants and simulated offline payment records. Admin reviews applications and trek submissions, controls assignments and accounts, and manages cancellations and refunds.
 
-## Features
+**Portfolio demonstration only.** Treks, reservations and payment records are fictional. The application does not sell real trips, collect money or operate a payment gateway. Use fictional contact details and a password you do not use elsewhere.
 
-- **Admin Dashboard** — View users, staff, treks, and bookings.
-- **Trek Management** — Add, view, edit, and delete treks.
-- **Staff Management** — Review staff registrations, approve staff, assign treks, and manage staff access.
-- **User Management** — View users and manage blacklisted accounts.
-- **User Registration & Login** — Register and securely authenticate users.
-- **Staff Registration & Login** — Staff registration with admin approval.
-- **Booking Management** — View and manage trekking bookings.
-- **Role-Based Access Control** — Separate permissions for admins, staff, and users.
-- **Password Hashing** — Store passwords as hashes rather than plain text.
+## Hosting and data
 
-## Tech Stack
+The approved deployment uses Render's free plan with SQLite and automatic GitHub deployments from main. Its filesystem is ephemeral. Accounts, bookings, payment records and uploaded covers can disappear after inactivity, restarts or deployments. Bundled destination photographs remain available because they are part of the source. This is an accepted portfolio limitation, not durable commercial hosting. See [Render's limitations](https://render.com/docs/free#local-files-lost-on-redeploy).
 
-| Component | Technology |
-|---|---|
-| Backend | Python, Flask |
-| Database | SQLite |
-| ORM | Flask-SQLAlchemy |
-| Authentication | Flask-Login |
-| Password Security | Werkzeug |
-| Frontend | HTML, CSS, Jinja2 templates |
-| Production Server | Gunicorn |
-| Deployment | Render |
-| Version Control | Git and GitHub |
+On a recreated database, migrations build the current schema, seven public sample treks are added, and the one administrator is recreated from private Render environment variables. No customer/staff demo credentials, private databases or local backup files are shipped. Existing records are preserved while that database remains available. Keep local databases and verified backups outside Git.
 
-## Project Structure
+## Run locally
 
-```text
-Trekking-Management-Application/
-├── app.py
-├── config.py
-├── models.py
-├── requirements.txt
-├── routes/
-│   ├── auth.py
-│   ├── admin.py
-│   ├── staff.py
-│   └── user.py
-├── templates/
-│   ├── admin/
-│   ├── staff/
-│   └── user/
-└── instance/
-```
-
-## Run Locally
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/DC-Hub753/Trekking-Management-Application.git
-cd Trekking-Management-Application
-```
-
-### 2. Create and activate a virtual environment
-
-```bash
-python -m venv venv
-```
-
-Windows PowerShell:
+Use Python 3.13 and a virtual environment.
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements-dev.txt
+.venv/Scripts/python demo.py
 ```
 
-### 3. Install dependencies
+Open http://127.0.0.1:5088/ for a credential-free in-memory preview. Register fictional customer details to try booking. For a persistent local installation, use [setup and migration instructions](docs/DEVELOPMENT_SETUP.md). Configure preferred admin credentials privately using [ADMIN_CREDENTIALS.md](docs/ADMIN_CREDENTIALS.md). Never put passwords in commands, chat or Git.
 
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure environment variables
-
-Windows PowerShell:
+## Verification
 
 ```powershell
-$env:SECRET_KEY = "your_generated_secret_key"
-$env:ADMIN_USERNAME = "your_admin_username"
-$env:ADMIN_PASSWORD = "your_strong_admin_password"
+.venv/Scripts/python -m pytest -q
+node tests/pwa_worker.test.cjs
 ```
 
-Use a strong, unique secret key and admin password. Do not commit real secrets to GitHub.
+Python tests use disposable databases. Node is only a test tool for the dependency-free service-worker harness; the application itself remains Flask and vanilla JavaScript. Runtime dependency versions are pinned in requirements.txt. See [release preparation and evidence](docs/RELEASE.md), [release notes](RELEASE_NOTES.md), [specification](docs/MASTER_SPECIFICATION.md), [implementation checklist](docs/IMPLEMENTATION_CHECKLIST.md) and [progress tracker](docs/PROGRESS.md).
 
-### 5. Start the application
+## Install as an app
 
-```bash
-python app.py
-```
+Open TrekNow in compatible Chrome or Edge and choose the address-bar Install TrekNow icon or browser installation menu. On compatible mobile browsers use Install app or Add to Home Screen. Native prompts vary by browser and engagement. HTTPS is required outside localhost/loopback; a phone visiting a plain HTTP LAN address is not an installability test.
 
-Open http://127.0.0.1:5000/ in your browser.
+The app opens in a standalone window with branded icons. Only a generic offline screen and application icons are cached. Authentication pages, CSRF tokens, customer records and staff/admin pages are never stored by the service worker. Dynamic pages use no-store. Authentication, bookings, payment recording and database operations require a server connection. Writes are not queued. Reconnect and check the existing record before retrying a failed submission.
 
-## Deployment
+## Photographs and scope
 
-The application is deployed on Render and connected to the GitHub repository.
+Destination photographs are stored locally with visible attribution. [Photo metadata](static/destinations/sources.json) and [attribution notes](docs/PHOTO_ATTRIBUTION.md) record sources, licenses and transformations. Custom uploads take precedence; unknown destinations use a neutral fallback. The hero remains exclusive to the landing hero.
 
-**Live URL:** https://trekking-management-application-sjfe.onrender.com/
+TrekNow intentionally excludes attendance, multiple guides per trek, partial reservation changes, advanced reporting, email recovery and real payment processing. It preserves the small Flask stack and clear role permissions.
 
-### Automatic Deployment Workflow
+Live demo: https://treknow.onrender.com
 
-1. Make changes to the project locally.
-2. Stage and commit the changes using Git.
-3. Push the commits to the GitHub `main` branch.
-4. Render detects the push and deploys the updated application when automatic deployments are enabled and the build succeeds.
+Repository: https://github.com/DC-Hub753/Trekking-Management-Application
 
-### Render Configuration
-
-- **Runtime:** Python 3
-- **Build Command:** `pip install -r requirements.txt`
-- **Start Command:** `gunicorn app:app`
-- **Required Environment Variables:** `SECRET_KEY`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`
-
-The website retains its configured Render URL across normal deployments.
-
-**Database note:** The current application uses SQLite. Render's ephemeral filesystem is not suitable for guaranteeing persistent database records across restarts and deployments. Use a persistent database solution before relying on the application for important bookings or user data.
-
-## Future Improvements
-
-- Persistent PostgreSQL database
-- Responsive UI improvements
-- Enhanced booking workflows
-- Improved form validation and error handling
-- Additional security and production-readiness improvements
-
-## Author
-
-**DC-Hub753**
-
-GitHub: https://github.com/DC-Hub753/Trekking-Management-Application
+The global demonstration banner was removed from the site at the owner’s request. The temporary-hosting and simulated-payment limitations described above still apply.

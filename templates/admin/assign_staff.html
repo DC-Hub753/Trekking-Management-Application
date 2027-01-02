@@ -1,45 +1,5 @@
 {% extends "base.html" %}
-
-{% block title %}
-Assign Trek
-{% endblock %}
-
 {% block content %}
-
-<h2 class="text-center mb-4">
-
-Assign Trek
-
-</h2>
-
-<form method="POST">
-
-<div class="mb-3">
-
-<label>Select Trek</label>
-
-<select class="form-control" name="trek_id">
-
-{% for trek in treks %}
-
-<option value="{{ trek.id }}">
-
-{{ trek.name }}
-
-</option>
-
-{% endfor %}
-
-</select>
-
-</div>
-
-<button class="btn btn-primary">
-
-Assign
-
-</button>
-
-</form>
-
+<form method="post" class="panel stack" data-confirm="Assign {{ staff.name }} and replace any existing assignment?">{{ token() }}<h1>Assign {{ staff.name }}</h1>
+<label>Trek<select name="trek_id" required><option value="">Select trek</option>{% for t in treks %}<option value="{{ t.id }}">{{ t.name }} · {{ t.start_date }} {{ '· Staff #'~t.staff_id if t.staff_id }}</option>{% endfor %}</select></label><button>Assign staff</button></form>
 {% endblock %}

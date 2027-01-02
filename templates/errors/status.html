@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ code }}</h1><p>{{ {403:'Access restricted.',404:'Page not found.',429:'Too many attempts. Try again in a minute.',500:'Unable to complete your request.'}[code] }}</p><a href="/">Return home</a>
+{% endblock %}

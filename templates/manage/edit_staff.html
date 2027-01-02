@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+<form class="panel stack" method="post" data-confirm="Save staff information?">{{ token() }}<h1>Edit {{ a.name }}</h1>
+{% set editing=true %}{% set person=a %}
+{% for key,label in [('name','Full name'),('email','Email')] %}<label>{{ label }}<input name="{{ key }}" value="{{ request.form.get(key,a[key]) }}" required maxlength="{{ 100 if key=='name' else 120 }}" {{ 'type=email' if key=='email' }}></label>{% endfor %}
+<label>Phone number<div class="phone-field"><span>+91</span><input name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required value="{{ request.form.get('phone',a.phone or '') }}"></div></label>
+{% include 'professional_fields.html' %}<button>Save information</button></form>{% endblock %}

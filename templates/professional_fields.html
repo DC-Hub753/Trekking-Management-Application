@@ -1,0 +1,3 @@
+{% for key,label,limit in [('base_location','Base location',100),('experience','Trekking experience',300),('qualifications','Qualifications or certifications',500),('introduction','Professional introduction',2000)] %}
+<label>{{ label }}{% if key in ('qualifications','introduction') %} (optional){% endif %}
+<textarea name="{{ key }}" maxlength="{{ limit }}" {{ 'required' if key in ('base_location','experience') }}>{{ request.form.get(key, person[key] or '' if person else '') }}</textarea></label>{% endfor %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My wishlist</h1>{% if treks %}{{ cards(treks) }}{% else %}<p>Save a trek from its details page to find it here.</p><a href="/treks">Explore treks →</a>{% endif %}
+{% endblock %}

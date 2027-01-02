@@ -1,0 +1,6 @@
+<div class="bar"><h2>{{ b.trek.name if b.trek else 'Archived trek' }}</h2><span class="badge">{{ b.status }}</span></div>
+<p><strong>Customer</strong> {{ b.user.name }}{% if role in ('staff','admin') %} · <a href="/admin/account/user/{{ b.user_id }}">Customer details</a><br>{{ b.user.email }} · {{ b.user.phone or 'Phone not supplied' }}{% endif %}</p>
+<p><strong>Booking</strong> #{{ b.id }} · {{ b.booking_date|datefmt }}<br><strong>Trek date</strong> {{ b.trek.start_date|datefmt }}</p>
+{% include 'roster.html' %}{% include 'payment_summary.html' %}
+{% if b.cancellation_reason %}<p><strong>Cancellation reason</strong> {{ b.cancellation_reason }}</p>{% endif %}
+{% if b.refund_reason %}<p><strong>Refund reason</strong> {{ b.refund_reason }}</p>{% endif %}

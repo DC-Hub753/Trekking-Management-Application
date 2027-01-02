@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+<h1>{{ 'Staff' if staff else 'Customers' }}</h1>
+{% set placeholder='Search by name, email or ID' %}{% set filters=[('status',[('active','Active'),('blocked','Blocked'),('pending','Pending'),('rejected','Rejected')])] %}{% set sorts=[('id','ID')] %}{% include 'manage/filters.html' %}
+<div class="table-wrap"><table><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Status</th><th scope="col">{{ "Assigned treks" if staff else "Bookings" }}</th><th scope="col">Details</th></tr>
+{% for a in page.items %}<tr><td>{{ a.id }}</td><td>{{ a.name }}</td><td>{{ a.email }}</td><td>{{ a.phone or '—' }}</td><td>{{ 'Blocked' if (a.blacklisted if staff else a.is_blacklisted) else 'Rejected' if staff and a.rejected else 'Pending' if staff and not a.approved else 'Active' }}</td><td>{{ totals.get(a.id,0) }}</td><td><a href="/admin/account/{{ 'staff' if staff else 'user' }}/{{ a.id }}">View Details</a></td></tr>{% else %}<tr><td colspan="6">No matching accounts.</td></tr>{% endfor %}</table></div>
+{% include 'manage/pages.html' %}{% endblock %}
