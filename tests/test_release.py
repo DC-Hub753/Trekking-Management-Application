@@ -41,8 +41,8 @@ def test_portfolio_recreation_and_existing_records(tmp_path, monkeypatch):
         assert check_password_hash(Admin.query.one().password, config['ADMIN_PASSWORD'])
     client = recreated.test_client()
     response = client.get('/login', base_url='https://localhost')
-    assert b'Portfolio demonstration' in response.data
-    assert b'No real bookings or payments' in response.data
+    assert b'Portfolio demonstration' not in response.data
+    assert b'portfolio-notice' not in response.data
     cookie = response.headers['Set-Cookie']
     assert 'Secure;' in cookie and 'HttpOnly;' in cookie and 'SameSite=Lax' in cookie
     assert response.headers['Cache-Control'] == 'no-store'
@@ -67,3 +67,36 @@ def test_cover_upload_rejects_tiff_before_conversion(app, tmp_path):
         with pytest.raises(ValueError, match='Invalid image'):
             save_cover()
     assert not (tmp_path / 'covers').exists()
+
+
+@pytest.mark.parametrize('path', ['/', '/treks', '/login', '/register-user', '/register-staff'])
+def test_public_pages_have_no_portfolio_banner(app, client, path):
+    app.config['PORTFOLIO_MODE'] = True
+    response = client.get(path)
+    assert response.status_code == 200
+    assert b'portfolio-notice' not in response.data
+    assert b'Portfolio demonstration' not in response.data
+
+
+def test_all_role_dashboards_have_no_portfolio_banner(app):
+    app.config['PORTFOLIO_MODE'] = True
+    with app.app_context():
+        customer = User(name='Test customer', email='banner-user@example.test',
+                        phone='0000000000', password='unused')
+        staff = Staff(name='Test staff', email='banner-staff@example.test',
+                      phone='0000000000', password='unused', approved=True)
+        db.session.add_all([customer, staff])
+        db.session.commit()
+        identities = {
+            'admin': Admin.query.one().get_id(),
+            'user': customer.get_id(),
+            'staff': staff.get_id(),
+        }
+    for role, identity in identities.items():
+        client = app.test_client()
+        with client.session_transaction() as session:
+            session['_user_id'] = identity
+        response = client.get(f'/{role}/dashboard')
+        assert response.status_code == 200
+        assert b'portfolio-notice' not in response.data
+        assert b'Portfolio demonstration' not in response.data
