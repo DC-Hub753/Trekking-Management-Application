@@ -63,7 +63,7 @@
 - [x] Confirm My Workspace and inspect the existing service without changing its credentials.
 - [x] Back up local original/development databases and verify a complete Git bundle.
 - [x] Rehearse migration 0007 twice on a separate copy and compare all original values.
-- [x] Add portfolio notice and environment-based single-admin/public-trek recreation without demo accounts.
+- [x] Add environment-based single-admin/public-trek recreation without demo accounts; remove the global demonstration banner at the owner’s request.
 - [x] Pin runtime dependencies and review the Pillow audit finding documented in RELEASE.md.
 - [x] Check mobile home/sign-in presentation and menu access at 390 px.
 - [ ] Complete final regression run, push release candidate and verify new branded Render service.
